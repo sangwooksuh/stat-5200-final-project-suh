@@ -1,0 +1,149 @@
+outcome,baseline_window,month,weight
+Providers,Full,2017-05,0
+Providers,Full,2017-06,0
+Providers,Full,2017-07,0
+Providers,Full,2017-08,0
+Providers,Full,2017-09,0
+Providers,Full,2017-10,0
+Providers,Full,2017-11,0
+Providers,Full,2017-12,0
+Providers,Full,2018-01,0
+Providers,Full,2018-02,0
+Providers,Full,2018-03,0.319446407098405
+Providers,Full,2018-04,0.680553592901595
+Providers,Through Dec,2017-05,0.237653435770244
+Providers,Through Dec,2017-06,0
+Providers,Through Dec,2017-07,0.0246555178902593
+Providers,Through Dec,2017-08,0
+Providers,Through Dec,2017-09,0
+Providers,Through Dec,2017-10,0
+Providers,Through Dec,2017-11,0
+Providers,Through Dec,2017-12,0.737691046339497
+Additions,Full,2017-06,0.0596817607466539
+Additions,Full,2017-07,0.175596320390877
+Additions,Full,2017-08,0.0368212940018904
+Additions,Full,2017-09,0
+Additions,Full,2017-10,0.11659302090394
+Additions,Full,2017-11,0.077906158815158
+Additions,Full,2017-12,0.178463252230752
+Additions,Full,2018-01,0.0522944456938239
+Additions,Full,2018-02,0.0350626322679771
+Additions,Full,2018-03,0.242220632802249
+Additions,Full,2018-04,0.0253604821466791
+Additions,Through Dec,2017-06,0.204473073052557
+Additions,Through Dec,2017-07,0.226529579278172
+Additions,Through Dec,2017-08,0.0831988751704376
+Additions,Through Dec,2017-09,0
+Additions,Through Dec,2017-10,0.12424255061587
+Additions,Through Dec,2017-11,0.13335414554724
+Additions,Through Dec,2017-12,0.228201776335724
+Removals,Full,2017-06,0.111314653556124
+Removals,Full,2017-07,0
+Removals,Full,2017-08,0.0899162489893641
+Removals,Full,2017-09,0
+Removals,Full,2017-10,0.367681480637702
+Removals,Full,2017-11,0.0651181733190035
+Removals,Full,2017-12,0.127691142326829
+Removals,Full,2018-01,0.0186627232778674
+Removals,Full,2018-02,0.08614016946588
+Removals,Full,2018-03,0.0832604855924893
+Removals,Full,2018-04,0.0502149228347401
+Removals,Through Dec,2017-06,0.149010155225319
+Removals,Through Dec,2017-07,0
+Removals,Through Dec,2017-08,0.108643284708421
+Removals,Through Dec,2017-09,0
+Removals,Through Dec,2017-10,0.452460924639858
+Removals,Through Dec,2017-11,0.112159579310303
+Removals,Through Dec,2017-12,0.1777260561161
+Net additions,Full,2017-06,0
+Net additions,Full,2017-07,0.0708781802585232
+Net additions,Full,2017-08,0.0708279327693034
+Net additions,Full,2017-09,0.106641823581596
+Net additions,Full,2017-10,0.183932584040351
+Net additions,Full,2017-11,0.137561200095104
+Net additions,Full,2017-12,0.166519559756738
+Net additions,Full,2018-01,0.107880180518073
+Net additions,Full,2018-02,0.0891643967687792
+Net additions,Full,2018-03,0.0665941422115334
+Net additions,Full,2018-04,0
+Net additions,Through Dec,2017-06,0.0315351665645069
+Net additions,Through Dec,2017-07,0.101645202635444
+Net additions,Through Dec,2017-08,0.123638786539534
+Net additions,Through Dec,2017-09,0.135026637330007
+Net additions,Through Dec,2017-10,0.225583669025438
+Net additions,Through Dec,2017-11,0.186139911786123
+Net additions,Through Dec,2017-12,0.196430626118947
+Added after 3 months absent,Full,2017-08,0.0928743543786535
+Added after 3 months absent,Full,2017-09,0.0613495182496116
+Added after 3 months absent,Full,2017-10,0.183752216304944
+Added after 3 months absent,Full,2017-11,0.0962632975434505
+Added after 3 months absent,Full,2017-12,0.14199919105533
+Added after 3 months absent,Full,2018-01,0.0962224860730917
+Added after 3 months absent,Full,2018-02,0.0635625046286356
+Added after 3 months absent,Full,2018-03,0.200803643946596
+Added after 3 months absent,Full,2018-04,0.0631727878196873
+Added after 3 months absent,Through Dec,2017-08,0.237002643592962
+Added after 3 months absent,Through Dec,2017-09,0.102087648658014
+Added after 3 months absent,Through Dec,2017-10,0.219394965891264
+Added after 3 months absent,Through Dec,2017-11,0.178948520606905
+Added after 3 months absent,Through Dec,2017-12,0.262566221250855
+Presence gap (pp),Full,2017-09,0.0912054524387081
+Presence gap (pp),Full,2017-10,0
+Presence gap (pp),Full,2017-11,0.104444404186954
+Presence gap (pp),Full,2017-12,0.129411415810997
+Presence gap (pp),Full,2018-01,0
+Presence gap (pp),Full,2018-02,0
+Presence gap (pp),Full,2018-03,0
+Presence gap (pp),Full,2018-04,0.674938727563341
+Presence gap (pp),Through Dec,2017-09,0.201727217136937
+Presence gap (pp),Through Dec,2017-10,0
+Presence gap (pp),Through Dec,2017-11,0.117909067295135
+Presence gap (pp),Through Dec,2017-12,0.680363715567928
+Addition gap (pp),Full,2017-09,0.224790082866365
+Addition gap (pp),Full,2017-10,0.209633368844986
+Addition gap (pp),Full,2017-11,0.131628708724049
+Addition gap (pp),Full,2017-12,0.148248653711307
+Addition gap (pp),Full,2018-01,0.0952251199236454
+Addition gap (pp),Full,2018-02,0.0765530756230129
+Addition gap (pp),Full,2018-03,0.080802573376468
+Addition gap (pp),Full,2018-04,0.0331184169301677
+Addition gap (pp),Through Dec,2017-09,0.291567004704272
+Addition gap (pp),Through Dec,2017-10,0.286113621953838
+Addition gap (pp),Through Dec,2017-11,0.184251807216513
+Addition gap (pp),Through Dec,2017-12,0.238067566125378
+Removal gap (pp),Full,2017-09,0.117519779218515
+Removal gap (pp),Full,2017-10,0.173726292716555
+Removal gap (pp),Full,2017-11,0.0935811730740403
+Removal gap (pp),Full,2017-12,0.0784660583959253
+Removal gap (pp),Full,2018-01,0.164128128064176
+Removal gap (pp),Full,2018-02,0.151166244785449
+Removal gap (pp),Full,2018-03,0.150600871221071
+Removal gap (pp),Full,2018-04,0.0708114525242677
+Removal gap (pp),Through Dec,2017-09,0.232467446038703
+Removal gap (pp),Through Dec,2017-10,0.344217975582123
+Removal gap (pp),Through Dec,2017-11,0.247135379457648
+Removal gap (pp),Through Dec,2017-12,0.176179198921526
+HHI,Full,2017-09,0.00171893016972263
+HHI,Full,2017-10,0
+HHI,Full,2017-11,0
+HHI,Full,2017-12,0
+HHI,Full,2018-01,0
+HHI,Full,2018-02,0
+HHI,Full,2018-03,0.416399020229598
+HHI,Full,2018-04,0.581882049600679
+HHI,Through Dec,2017-09,0.0992916440121633
+HHI,Through Dec,2017-10,0.414401177254967
+HHI,Through Dec,2017-11,0.237650773157094
+HHI,Through Dec,2017-12,0.248656405575775
+Top-ten share (pp),Full,2017-09,0.106905440675869
+Top-ten share (pp),Full,2017-10,0
+Top-ten share (pp),Full,2017-11,0
+Top-ten share (pp),Full,2017-12,0
+Top-ten share (pp),Full,2018-01,0.0387104506842405
+Top-ten share (pp),Full,2018-02,0
+Top-ten share (pp),Full,2018-03,0.262181319659048
+Top-ten share (pp),Full,2018-04,0.592202788980842
+Top-ten share (pp),Through Dec,2017-09,0.148159022392883
+Top-ten share (pp),Through Dec,2017-10,0.0987339252748372
+Top-ten share (pp),Through Dec,2017-11,0.21202106269449
+Top-ten share (pp),Through Dec,2017-12,0.54108598963779

@@ -1,0 +1,483 @@
+---
+title: "Did GDPR change which tracking providers publishers use?"
+knit: (function(inputFile, encoding) rmarkdown::render(inputFile, encoding = encoding, output_dir = file.path(dirname(normalizePath(inputFile)), "..", "output")))
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_float: true
+---
+
+## Research question
+
+Miller, Lukic, and Skiera (2026) find that GDPR reduced the number of trackers on websites targeting European audiences relative to comparison websites. A publisher could end up with fewer trackers by dropping existing providers, adding fewer providers, or using fewer products from the same provider.
+
+I ask whether GDPR changed how often publishers added and dropped providers, and whether these changes favored providers that already reached many websites. If reviewing a new vendor is costly, publishers may prefer familiar providers with established compliance procedures. Alternatively, publishers may cut back on widely used advertising services. I also examine whether publishers concentrated their remaining trackers among fewer firms.
+
+Section 4 compares estimators and baseline windows. Section 5 asks whether publishers converged on the same providers. The HTML has expandable R code.
+
+## Data and setup
+
+Run the chunks in order from `code/` or knit this notebook. The input is in `data/` and the tables and working HTML are in `output/`. See the repository README for installation and reproduction instructions.
+
+```{r setup, message=FALSE}
+library(synthdid)
+library(data.table)
+library(ggplot2)
+knitr::opts_chunk$set(message=FALSE, warning=TRUE, fig.width=9, fig.height=5)
+out <- file.path("..", "output")
+dir.create(out, showWarnings=FALSE)
+source_file <- file.path("..", "data", "global_sites_trackers_balanced.rds")
+raw <- as.data.table(readRDS(source_file))
+calendar <- sort(unique(as.character(raw$ym)))
+expected <- format(seq(as.Date("2017-05-01"), as.Date("2019-12-01"), by="month"), "%Y-%m")
+stopifnot(identical(calendar, expected))
+cutoff <- match("2018-05", calendar)
+month_label <- function(m) calendar[cutoff + m]
+raw[, m := match(as.character(ym), calendar) - cutoff]
+panel <- unique(raw[, .(site, m, treated=as.integer(is_treated_target_audience))])
+stopifnot(nrow(panel)==294*32, uniqueN(panel,by=c("site","m"))==nrow(panel),
+          uniqueN(panel,by=c("site","treated"))==294, sum(panel[m==0]$treated)==67)
+# Count distinct tracker IDs within each observed provider relationship.
+links <- raw[!is.na(company) & company!="unknown",
+             .(products=uniqueN(tracker)), by=.(site,m,company)]
+show_table <- function(x, name) {
+  fwrite(x, file.path(out,paste0(name,".csv")))
+  knitr::kable(x,digits=4)
+}
+```
+
+The balanced panel follows 67 treated and 227 comparison publishers from May 2017 through December 2019. I use the authors' audience classification and code May 2018 as month zero. Enforcement began late in May, and publishers could have adjusted earlier. The comparison is between audience groups, both of which may have responded to GDPR.
+
+I exclude unidentified companies because pooling them would create a fictitious large provider. I retain site-months with no identified providers. A relationship means that at least one tracker associated with the company was observed. Changes can reflect detection, ownership coding or third-party scripts as well as publisher decisions.
+
+## 1. Did publishers add fewer providers or drop more?
+
+An addition is a provider observed this month but absent last month. A removal is the reverse. A returning provider counts as an addition. I separately count providers absent throughout the preceding three months. The first observed month has no measurable transition.
+
+```{r transitions}
+setorder(links,site,company,m)
+links[, gap := m-shift(m), by=.(site,company)]
+links[, add := is.na(gap) | gap>1]
+links[, absent3 := is.na(gap) | gap>3]
+# Record a disappearance in the first absent month, including terminal exits.
+drops <- links[, .(m=m+1L, gone=is.na(shift(m,type="lead")) |
+                     shift(m,type="lead")>m+1L), by=.(site,company)][gone & m<=19]
+flows <- function(L,D) {
+  a <- L[,.(providers=.N, additions=sum(add), after3=sum(absent3)),by=.(site,m)]
+  b <- D[,.(removals=.N),by=.(site,m)]
+  z <- merge(merge(panel,a,all.x=TRUE),b,all.x=TRUE)
+  for (v in c("providers","additions","after3","removals"))
+    set(z,which(is.na(z[[v]])),v,0L)
+  setorder(z,site,m)
+  z[,net:=additions-removals]
+  stopifnot(z[,all(net[-1]==diff(providers)),by=site]$V1)
+  z[m == -12,c("additions","removals","net"):=NA_integer_]
+  z[m < -9,after3:=NA_integer_]
+  z
+}
+p <- flows(links,drops)
+```
+
+For each outcome I estimate the change in the treated group relative to the change in the comparison group. In a balanced panel with common timing, differencing each site's post and pre averages and comparing groups gives exactly the publisher and month fixed effects DiD coefficient. I use Welch intervals across independent publishers, allowing unequal variances and arbitrary dependence within publishers. These intervals can be too narrow if publishers share shocks.
+
+```{r estimates}
+contrast <- function(d) {
+  a <- d[treated==1,change]; b <- d[treated==0,change]
+  test <- t.test(a,b)
+  data.table(estimate=mean(a)-mean(b),se=unname(test$stderr),
+             lower=test$conf.int[1],upper=test$conf.int[2])
+}
+did <- function(z,vars) rbindlist(lapply(vars,function(v) {
+  d <- z[is.finite(get(v)),.(site,m,treated,y=get(v))]
+  stopifnot(all(d[,.N,site]$N==uniqueN(d$m)))
+  s <- d[,.(pre=mean(y[m<0]),post=mean(y[m>=0])),by=.(site,treated)]
+  s[,change:=post-pre]
+  cbind(data.table(outcome=v,treated_pre=s[treated==1,mean(pre)],
+                   control_pre=s[treated==0,mean(pre)]),contrast(s))
+}))
+main <- did(p,c("providers","additions","removals","net","after3"))
+show_table(main,"flows")
+```
+
+The stock coefficient is measured in providers per site. The flow coefficients are providers per site **per month**. Net additions equal additions minus removals. A one-time removal can lower the stock for many months while barely affecting the average monthly flow.
+
+### How do the flows add up?
+
+For each month after April 2018, the change in the provider count equals cumulative additions less cumulative removals. The table averages these cumulative counts over the post period and compares groups. Repeated appearances count each time. This is an accounting comparison anchored in April. It differs from the DiD above, which uses the entire pre-period.
+
+```{r accounting}
+bridge <- p[m>=-1, .(added=mean(cumsum(additions[-1])),
+                      lost=mean(cumsum(removals[-1])),
+                      change=mean(providers[-1])-providers[1]),by=.(site,treated)]
+stopifnot(max(abs(bridge$added-bridge$lost-bridge$change))<1e-9)
+show_table(bridge[,lapply(.SD,mean),by=treated,.SDcols=c("added","lost","change")],
+           "cumulative_flows")
+```
+
+### Timing and parallel trends
+
+Each point compares the group gap in that month with the gap in April 2018. Bars are pointwise 95% intervals. A changing gap before enforcement would weaken a causal interpretation.
+
+```{r dynamics}
+events <- function(z,vars) rbindlist(lapply(vars,function(v) {
+  d <- z[is.finite(get(v)),.(site,m,treated,y=get(v))]
+  d[,change:=y-y[m == -1],by=site]
+  e <- d[m != -1,contrast(.SD),by=m]
+  rbind(e,data.table(m=-1,estimate=0,se=0,lower=0,upper=0))[,outcome:=v]
+}))
+plot_event <- function(e) {
+  ggplot(e,aes(m,estimate)) +
+    geom_hline(yintercept=0,colour="grey60") +
+    geom_vline(xintercept=-0.5,linetype=2) +
+    geom_linerange(aes(ymin=lower,ymax=upper),colour="#80a7bc") +
+    geom_line(colour="#165576") + geom_point(size=1.3,colour="#165576") +
+    facet_wrap(~outcome,scales="free_y",ncol=2) +
+    labs(x="Months relative to May 2018",y="Difference relative to April 2018") +
+    theme_minimal()
+}
+ev <- events(p,c("providers","net","additions","removals"))
+fwrite(ev,file.path(out,"flow_events.csv"))
+plot_event(ev)
+```
+
+## 2. Did widely used providers gain a relative advantage?
+
+I rank providers by distinct publishers reached during May–August 2017. I freeze this universe and reserve September 2017 onward for estimation, leaving eight pre-enforcement months. This avoids classifying firms using post-GDPR outcomes and lets me inspect trends outside the ranking period. Providers first observed later remain in Section 1.
+
+```{r ranking}
+ranked <- links[m<=-9,.(reach=uniqueN(site)),by=company][order(-reach,company)]
+show_table(head(ranked,10),"top_providers")
+```
+
+For each site and month, I subtract the fraction of other baseline providers present from the fraction of the top ten present. I then estimate DiD on this difference. I repeat this for additions and removals, using the same fixed denominators. All possible baseline providers count, including absent ones. These are unconditional transition probabilities. A provider already present has less room to gain adoption.
+
+This is equivalent to the following triple difference on the balanced publisher-provider-month panel with equal weight per pair.
+
+$$
+Y_{ijt}=\alpha_{ij}+\lambda_{it}+\gamma_{jt}
++\beta(Treated_i\times Post_t\times Large_j)+\epsilon_{ijt}.
+$$
+
+The within-site difference removes site-month shocks. Comparing sites removes provider-month shocks common across sites. Differencing over time removes persistent pair preferences. Identification requires the large-minus-other gap to have evolved similarly across audience groups absent enforcement. Provider size here measures prior reach. It does not establish market power or an existing relationship with a particular publisher.
+
+```{r triple-difference}
+ddd_panel <- function(k=10,omit_google=FALSE) {
+  large <- head(ranked$company,k)
+  other <- setdiff(ranked$company,large)
+  if(omit_google) large <- setdiff(large,"google")
+  group <- function(ids) flows(links[company %in% ids],drops[company %in% ids])
+  a <- group(large); b <- group(other)
+  z <- copy(panel)[order(site,m)]
+  for(v in c("providers","additions","removals"))
+    z[[v]] <- 100*(a[[v]]/length(large)-b[[v]]/length(other))
+  z[m>=-8]
+}
+outcomes <- c("providers","additions","removals")
+q <- ddd_panel()
+triple <- rbindlist(list(top10=did(q,outcomes),
+                         top20=did(ddd_panel(20),outcomes),
+                         top10_without_google=did(ddd_panel(10,TRUE),outcomes)),
+                    idcol="definition")
+show_table(triple,"triple_difference_pp")
+de <- events(q,outcomes)
+fwrite(de,file.path(out,"triple_events.csv"))
+plot_event(de)
+```
+
+All coefficients here are in percentage points. A positive presence coefficient favors large providers in relative terms. A positive removal coefficient means large providers experienced a relative increase in losses.
+
+## 3. Did tracking become more concentrated within publishers?
+
+For each site-month, I compute each company's share of identified tracker products and sum the squared shares (HHI). I also measure the top ten's combined share. HHI can rise mechanically when a site uses fewer providers, whereas the top-ten share tells us whether the composition shifted toward previously widespread companies. Neither measure captures revenue or traffic shares.
+
+```{r concentration}
+h <- links[,.(HHI=sum((products/sum(products))^2),
+              top10_share=100*sum(products[company %in% head(ranked$company,10)])/
+                sum(products)),by=.(site,m)]
+h <- merge(panel,h,all.x=TRUE)
+# Shares are undefined without identified providers. Use a common balanced sample.
+keep <- h[,.(ok=all(is.finite(HHI))),by=site][ok==TRUE,site]
+h <- h[site %in% keep & m>=-8]
+conc <- did(h,c("HHI","top10_share"))
+show_table(conc,"concentration")
+ce <- events(h,c("HHI","top10_share"))
+fwrite(ce,file.path(out,"concentration_events.csv"))
+plot_event(ce)
+```
+
+HHI is on a zero-to-one scale. The top-ten share is in percentage points. This comparison retains `r length(keep)` publishers with defined shares throughout. Conditioning on continued observation could select publishers affected by enforcement.
+
+## Sensitivity to timing
+
+I omit March through June 2018 to allow for anticipation and partial exposure. As a placebo, I compare January–April 2018 with September–December 2017 using only pre-enforcement observations. The placebo may itself capture anticipation.
+
+```{r checks}
+checks <- function(z,vars) rbindlist(list(
+  omit_transition=did(z[m < -2 | m>1],vars),
+  placebo_Jan2018=did(copy(z[m>=-8 & m<0])[,m:=m+4],vars)
+),idcol="check")
+sensitivity <- rbindlist(list(flows=checks(p,outcomes),DDD_pp=checks(q,outcomes),
+                              concentration=checks(h,c("HHI","top10_share"))),
+                         idcol="model")
+show_table(sensitivity[,.(model,check,outcome,estimate,lower,upper)],"sensitivity")
+fwrite(p,file.path(out,"site_month_flows.csv"))
+```
+
+## 4. Allowing for anticipation and changing the comparison group
+
+I estimate each outcome four ways. The full window includes every available baseline month. The shorter window ends in December 2017 and excludes January–April 2018 from estimation. Both use May 2018 through December 2019 as the post period. I construct transitions before excluding months, so May additions still compare May with April. This estimates changes in monthly flows without inventing a five-month transition. It cannot identify responses to the 2016 announcement.
+
+### Synthetic difference-in-differences
+
+Following [Arkhangelsky et al. (2021)](https://arxiv.org/abs/1812.09970), I estimate separate weights for each outcome. Publisher weights match the treated group's pre-period path up to a constant. Time weights match controls' post-period averages across publishers using their pre-period outcomes. Both sets of weights are nonnegative and sum to one. If \(g_t\) is the treated mean minus the weighted control mean, I estimate
+
+\[
+\widehat\tau=\frac{1}{T_{post}}\sum_{t\in post}g_t-
+\sum_{t\in pre}\lambda_t g_t.
+\]
+
+Equal weights recover ordinary DiD. For the provider-size outcomes I apply this estimator to the within-site top-ten minus other provider gap defined above. HHI and size comparisons keep the original September start for comparability. Dropping the four months leaves just four baseline observations for these outcomes.
+
+I use the authors' `synthdid::synthdid_estimate()` with default regularization, optimization and sparsification settings. Each fit uses only the selected columns, with controls first and baseline months first. I check the returned estimate against the weighted difference calculated from the package weights.
+
+```{r weights}
+source("sdid.R", local=TRUE)
+```
+
+### Estimates and uncertainty
+
+I resample whole publisher histories within each audience group, refitting both sets of weights in each draw. The intervals are pointwise bootstrap percentile intervals. I hold the initial provider ranking fixed. Shared shocks across publishers and uncertainty in provider classification are outside these intervals. Change B for a longer run.
+
+```{r comparison, cache=FALSE}
+B <- 399L
+spec <- list("Providers"=list(p,"providers"),"Additions"=list(p,"additions"),
+  "Removals"=list(p,"removals"),"Net additions"=list(p,"net"),
+  "Added after 3 months absent"=list(p,"after3"),
+  "Presence gap (pp)"=list(q,"providers"),"Addition gap (pp)"=list(q,"additions"),
+  "Removal gap (pp)"=list(q,"removals"),"HHI"=list(h,"HHI"),
+  "Top-ten share (pp)"=list(h,"top10_share"))
+runs <- run_models(spec,fit,B)
+collect <- function(key,file,runs_to_save=runs,directory=out) {
+  d <- rbindlist(lapply(runs_to_save,`[[`,key))
+  fwrite(d,file.path(directory,paste0(file,".csv")))
+  d
+}
+est <- collect("est","comparison")
+units <- collect("units","publisher_weights")
+times <- collect("times","month_weights")
+diagnostics <- collect("diag","weight_diagnostics")
+paths <- collect("path","monthly_paths")
+compact <- dcast(est,outcome~method+baseline_window,value.var="estimate")
+show_table(compact,"point_estimates")
+```
+
+The first tables above use Welch intervals. The comparison below uses the same bootstrap procedure for all four specifications. Each SDID outcome has its own weights, so separately weighted additions and removals need not sum to the weighted net estimate.
+
+```{r intervals,fig.height=8}
+ggplot(est,aes(estimate,interaction(method,baseline_window,sep=" / "),colour=method))+
+  geom_vline(xintercept=0,colour="grey70")+
+  geom_segment(aes(x=lower,xend=upper,yend=interaction(method,baseline_window,sep=" / ")))+
+  geom_point(size=2)+facet_wrap(~outcome,scales="free_x",ncol=2)+
+  scale_colour_manual(values=c(DiD="#767676",SDID="#006b75"))+
+  labs(x="Estimate and 95% bootstrap interval",y=NULL)+
+  theme_minimal()+theme(legend.position="none")
+knitr::kable(est[,.(outcome,baseline_window,method,estimate,lower,upper,pre_months)],digits=3)
+```
+
+### Does weighting improve the comparison before enforcement?
+
+I hold out January–April 2018 and measure the root mean squared error (RMSE) of the adjusted group gap during those months. Smaller is better within a row. The unit-only column uses publisher weights and an equal-weight baseline, so it can be computed without post-period data. Full SDID also uses post-period **control** outcomes to learn time weights. Neither fit uses the held-out outcomes to learn weights. Anticipation during validation would complicate interpretation. With only four holdout months this is a diagnostic.
+
+```{r validation,fig.height=6}
+early <- paths[baseline_window=="Through Dec"]
+rmse <- function(x) sqrt(mean(x^2))
+holdout_errors <- function(paths) {
+  paths[baseline_window=="Through Dec" & between(m,-4,-1),
+        lapply(.SD,rmse),by=outcome,.SDcols=c("DiD","unit_only","SDID")]
+}
+valid <- holdout_errors(paths)
+show_table(valid,"holdout_rmse")
+focus <- c("Providers","Additions","Presence gap (pp)","HHI","Top-ten share (pp)","Removals")
+long <- melt(early[outcome %in% focus],id.vars=c("m","outcome"),
+             measure.vars=c("DiD","SDID"))
+ggplot(long,aes(m,value,colour=variable))+
+  annotate("rect",xmin=-4.5,xmax=-0.5,ymin=-Inf,ymax=Inf,fill="#eedcb5",alpha=.5)+
+  geom_hline(yintercept=0,colour="grey65")+geom_vline(xintercept=-.5,linetype=2)+
+  geom_line(linewidth=.7)+facet_wrap(~outcome,scales="free_y",ncol=2)+
+  scale_colour_manual(values=c(DiD="#767676",SDID="#006b75"))+
+  labs(x="Months from May 2018. Shading marks the four excluded months.",
+       y="Gap relative to fitted baseline",colour=NULL)+theme_minimal()
+```
+
+The effective number of controls or months is the reciprocal sum of squared weights. Small values indicate reliance on a few observations. The output folder includes the individual weights and monthly paths.
+
+```{r support}
+knitr::kable(diagnostics,digits=2)
+```
+
+### Strict exclusion for transitions
+
+As an additional check, I remove every transition that uses an excluded month as a lag. The first eligible post month is June for one-month changes and August for the three-month absence measure. These point estimates cover a slightly shorter post period.
+
+```{r strict}
+transition_labels <- names(spec)[vapply(spec,function(x)
+  x[[2]] %in% c("additions","removals","net","after3"),logical(1))]
+strict <- rbindlist(lapply(transition_labels,function(label) {
+  z <- spec[[label]][[1]]
+  v <- spec[[label]][[2]]
+  lag_length <- if(v=="after3") 3L else 1L
+  x <- as_panel_matrix(z,v)
+  f <- fit(x$controls,x$treated,x$months < -4,x$months >= lag_length)
+  data.table(outcome=label,first_post=month_label(lag_length),DiD=f$did,SDID=f$sdid)
+}))
+show_table(strict,"strict_exclusion")
+```
+
+### Comparison with the earlier implementation
+
+The previous run solved the weight problems using quadratic programming. The table compares its saved estimates with the package defaults, using the same samples and publisher bootstrap. Differences are package minus previous. The earlier estimates are optional reference files.
+
+```{r crosscheck}
+writeLines(c(paste("synthdid",packageVersion("synthdid")),capture.output(sessionInfo())),
+           file.path(out,"session_info.txt"))
+reference_dir <- file.path(out,"reference_quadprog")
+if (isTRUE(getOption("rebuild_reference"))) {
+  source("quadprog.R",local=TRUE)
+  dir.create(reference_dir,showWarnings=FALSE)
+  previous <- run_models(spec,fit_quadprog,B)
+  invisible(collect("est","comparison",previous,reference_dir))
+  invisible(collect("times","month_weights",previous,reference_dir))
+  previous_paths <- rbindlist(lapply(previous,`[[`,"path"))
+  fwrite(holdout_errors(previous_paths),file.path(reference_dir,"holdout_rmse.csv"))
+}
+ref <- file.path(reference_dir,"comparison.csv")
+if(file.exists(ref)) {
+  old <- fread(ref)
+  comparison <- merge(est,old,by=c("outcome","baseline_window","method"),
+                      suffixes=c("_package","_previous"))
+  stopifnot(nrow(comparison)==nrow(est),nrow(old)==nrow(est))
+  comparison[,difference:=estimate_package-estimate_previous]
+  fwrite(comparison,file.path(out,"package_comparison.csv"))
+  knitr::kable(comparison[method=="SDID",.(outcome,baseline_window,
+                          estimate_previous,estimate_package,difference)],digits=5)
+}
+```
+
+The package changes only one interval classification. For full-window provider count the upper endpoint moves from +0.0073 to −0.0007. With 399 bootstrap draws this borderline difference carries little weight.
+
+## 5. Did publishers converge on the same providers?
+
+A publisher can concentrate its tracking among fewer firms even if other publishers choose different firms. I examine how provider reach changed in proportional terms, how concentrated publisher relationships were across firms, and how often two publishers used the same providers.
+
+I keep the May–August 2017 ranking fixed and start comparisons in September. The full baseline ends in April 2018. The early baseline ends in December 2017. Both use May 2018 through December 2019 as the post period. The April column uses only April 2018 as its baseline to check how much of the difference was already present immediately before enforcement. The January placebo compares September–December 2017 with January–April 2018.
+
+I calculate each outcome separately by audience group and month, then average months equally. For the pointwise 95% percentile intervals, I resample entire publisher histories within groups 999 times and recompute each statistic. This accounts for pairs sharing a publisher. The intervals condition on the provider ranking and do not capture common shocks across publishers.
+
+```{r portfolios}
+source("portfolios.R", local=TRUE)
+port <- portfolio_panel(panel,links,ranked$company)
+results <- rbindlist(lapply(c("Full","Early","April","Placebo"),
+                           function(w) portfolio_contrasts(port,w)))
+monthly <- port[draw==0,!"draw"][order(treated,m)]
+monthly[,month:=month_label(m)]
+pooled <- links[m>=-8,.(ties=.N),by=.(m,company)][,
+  .(link_hhi=sum((ties/sum(ties))^2),ties=sum(ties)),by=m][order(m)]
+pooled[,month:=month_label(m)]
+# The absolute contrasts must recover the independent estimates in Section 2.
+stopifnot(abs(results[baseline=="Full" & measure=="gap",effect]-
+              triple[definition=="top10" & outcome=="providers",estimate])<1e-9,
+          abs(results[baseline=="Full" & measure=="add_gap",effect]-
+              triple[definition=="top10" & outcome=="additions",estimate])<1e-9)
+fwrite(results,file.path(out,"portfolio_estimates.csv"))
+fwrite(monthly,file.path(out,"portfolio_monthly.csv"))
+fwrite(pooled,file.path(out,"pooled_link_hhi.csv"))
+interval <- function(x,l,u) sprintf("%.4f [%.4f, %.4f]",x,l,u)
+```
+
+### Does the size result survive a proportional comparison?
+
+For presence, I divide the number of observed relationships by the number of possible relationships in each size group. For additions, I count newly observed links using the same denominator. These are unconditional rates. A provider already present cannot be added again that month.
+
+For each rate I divide the treated group's post/pre ratio by the comparison group's post/pre ratio. I then divide the top-ten result by the corresponding result for other baseline providers. I report each ratio as a percentage change from one. This comparison requires parallel proportional trends for a causal interpretation.
+
+```{r relative-reach}
+r <- results[baseline=="Full" & scale=="relative_pct"]
+r[,outcome:=ifelse(startsWith(measure,"add_"),"Additions","Presence")]
+r[,providers:=ifelse(grepl("over",measure),"Top ten / other",
+                     ifelse(endsWith(measure,"large"),"Top ten","Other"))]
+knitr::kable(r[order(outcome,providers),.(outcome,providers,effect,lower,upper)],
+             digits=2,col.names=c("Outcome","Providers","Change (%)","Lower","Upper"))
+```
+
+The top ten started with much higher reach. Among treated publishers, the average top-ten provider appeared on 33.25% of sites before enforcement, compared with 1.65% for other baseline providers. Both rates subsequently rose, but rose more in the comparison group. The resulting absolute gap fell by 7.85 percentage points. In proportional terms the declines relative to controls were similar (27.8% and 26.1%). The direct size contrast is −2.2% with an interval spanning zero. The addition contrast is also imprecise. I find little evidence of a disproportionate loss for the largest providers on this scale.
+
+### How concentrated were relationships across publishers?
+
+I give each distinct publisher-provider link one vote. A provider's share is its number of links divided by all links that month. I sum squared shares to obtain the aggregate HHI, including providers first observed after the ranking period. This measures reach in the sample. It gives no information about revenues or traffic.
+
+Pooling all 294 publishers, the monthly HHI averaged 0.01747 before enforcement and 0.01846 afterward. This descriptive increase has no control group. Calculating HHI separately by audience gives a small negative DiD with an interval spanning zero. The top ten's combined link share also shows little differential change.
+
+### Did publishers use more similar sets of providers?
+
+For each pair of distinct publishers in the same audience group, I divide the number of shared providers by the number used by either publisher. I average this Jaccard similarity over pairs, omitting pairs with an empty union. Resampling counts weight distinct pairs. Two copies of the same publisher never form a pair.
+
+Smaller sets can have lower overlap even without a shift in underlying preferences. As a check, I draw one provider uniformly from each nonempty portfolio in a pair and calculate the probability of a match analytically. This gives every eligible publisher pair equal weight. A second check weights pairs by the product of their portfolio sizes, which gives large portfolios more influence and excludes same-publisher matches from aggregate HHI.
+
+```{r portfolio-summary}
+labels <- c(within_hhi="Within-site tracker HHI",link_hhi="Aggregate link HHI",
+            top_link_share="Top-ten link share (pp)",jaccard="Jaccard similarity",
+            equal_match="Match probability, equal pairs",
+            cross_match="Match probability, link weighted")
+tab <- results[baseline=="Full" & measure %in% names(labels)]
+knitr::kable(tab[,.(Outcome=unname(labels[measure]),T0,T1,C0,C1,
+                    Estimate=interval(effect,lower,upper))],digits=4,
+             col.names=c("Outcome","Treated pre","Treated post","Control pre",
+                         "Control post","DiD [95% interval]"))
+```
+
+Here the within-site HHI includes each nonempty site-month. Section 3 requires nonempty portfolios throughout, which explains the small difference between estimates. The other measures use all observed identified providers.
+
+Similarity rose in **both** groups. Treated publishers went from 0.109 to 0.134, while comparison publishers went from 0.070 to 0.136. The groups had almost identical average overlap afterward. The negative DiD therefore describes slower convergence among treated publishers. The equal-pair match probability shows a similar pattern, while the link-weighted estimate is less precise.
+
+```{r portfolio-paths,fig.height=6}
+plot_data <- melt(monthly,id.vars=c("m","treated"),
+                  measure.vars=c("within_hhi","link_hhi","jaccard","equal_match"))
+plot_data[,metric:=unname(labels[as.character(variable)])]
+plot_data[,audience:=ifelse(treated==1,"Treated","Comparison")]
+fig <- ggplot(plot_data,aes(month_label(m),value,
+                            colour=audience,group=audience))+
+  geom_vline(xintercept=8.5,linetype=2,colour="grey40")+
+  geom_line(linewidth=.8)+facet_wrap(~metric,scales="free_y",ncol=2)+
+  scale_x_discrete(breaks=c("2017-09","2018-05","2019-01","2019-09"))+
+  scale_colour_manual(values=c(Comparison="#737373",Treated="#006b75"))+
+  labs(x=NULL,y=NULL,colour=NULL,caption="Dashed line marks May 2018 enforcement.")+
+  theme_minimal()+theme(legend.position="bottom",panel.grid.minor=element_blank())
+ggsave(file.path(out,"portfolio_paths.pdf"),fig,width=9,height=6)
+fig
+```
+
+### Were the groups already changing before enforcement?
+
+```{r portfolio-timing}
+timing <- results[measure %in% names(labels),
+  .(Outcome=unname(labels[measure]),baseline,estimate=interval(effect,lower,upper))]
+knitr::kable(dcast(timing,Outcome~baseline,value.var="estimate")[,
+  .(Outcome,Full,Early,April,Placebo)])
+```
+
+The treated-minus-control Jaccard gap narrowed from 0.045 in September 2017 to 0.009 in April 2018. The post-period gap averaged −0.002. Using April alone reduces the estimated change from −0.040 to about −0.011. April could itself reflect anticipation, so this comparison helps date the change.
+
+Ending the baseline in December leaves the main patterns intact. However, within-site HHI had already diverged by about 0.059 and Jaccard similarity by −0.014 during January–April. Anticipation and unrelated differences in trends are both plausible. These comparisons establish neither a causal increase in fragmentation nor a change in market power.
+
+## Preliminary interpretation
+
+**Turnover.** The clearest recurring result is fewer additions after at least three months of absence. Estimates range from −0.20 to −0.42 providers per publisher-month, with all four pointwise intervals below zero. A returning provider can still qualify. Ordinary monthly additions also decline in all four specifications, although the full-window synthetic interval includes zero. I find little evidence of a sustained increase in removals.
+
+**Provider size.** The top ten lose more reach in percentage points. Their proportional change is close to that of other baseline providers. The direct proportional contrast is imprecise.
+
+**Concentration and overlap.** Tracking becomes more concentrated within treated publishers relative to controls. Similarity rises in both groups, with less convergence among treated publishers. Aggregate link concentration shows no clear differential change. Some divergence predates enforcement, and the within-site HHI estimate is sensitive to the choice of baseline.
+
+**Identification.** Weighting barely improves held-out HHI error (0.062 to 0.058) and worsens the provider-count and presence-gap comparisons. The short-window HHI estimate has just four baseline months. The results cannot distinguish anticipation from unrelated convergence or rule out spillovers to controls. I would emphasize provider additions and treat concentration as exploratory. Figures in this discussion refer to the default run.
+
+Source: Miller, Lukic, and Skiera (2026), [published article](https://doi.org/10.1016/j.ijresmar.2025.03.002) and [replication data](https://github.com/karlolukic/impact-of-GDPR-on-online-tracking). These are additional analyses of their processed panel.

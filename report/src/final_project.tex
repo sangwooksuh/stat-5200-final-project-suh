@@ -1,0 +1,701 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,longtable,booktabs,caption,parskip,microtype,fancyhdr,amsmath}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{labelformat=empty,font={small,bf}}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTpost}{0pt}
+\setlength{\tabcolsep}{4pt}
+\setcounter{secnumdepth}{0}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{STAT 5200: Final Project}
+\rhead{Sangwook Suh}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\newcommand{\notes}[1]{\par\vspace{3pt}{\footnotesize\noindent\textit{Notes:} #1\par}\medskip}
+\newcommand{\group}[2]{\multicolumn{#1}{@{}l}{\textit{#2}} \\}
+\title{How did publishers change their use of tracking providers after GDPR?}
+\author{Sangwook Suh}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries How did publishers change their use of tracking providers\\[2pt] after GDPR?}
+\end{center}
+
+\section{1. Introduction}\label{introduction}
+
+In my replication project, I reproduced Table 9 and Figure 5 of Miller, Lukic, and Skiera (2026), who study how enforcement of the General Data Protection Regulation (GDPR) affected online tracking. Their difference-in-differences estimate implies that websites targeting European audiences (EU publishers) used 3.95 fewer trackers on average after enforcement than they would have if they had followed the same trend as other websites (non-EU publishers). Figure 5 shows how this estimate varies by tracker characteristics, publisher type, and provider size.
+
+What does this reduction in tracking imply for the firms that supply these trackers? A publisher could use fewer products from an existing provider, drop the provider altogether, or forgo adding a new provider it would otherwise have tried. The last possibility is particularly important for firms trying to enter the market. GDPR could make it harder for these firms to acquire customers even if publishers rarely drop their existing providers.
+
+To examine how publishers changed their choice of providers, I use the underlying tracker records to follow individual publisher--provider relationships over time. For example, if a publisher goes from using three trackers supplied by the same company to using just one, the tracker count falls by two while the relationship remains intact. I use this distinction to ask three questions.
+
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item Did publishers add fewer providers, or drop more existing ones?
+\item Did the most widely used providers lose disproportionately more reach?
+\item As publishers concentrated their tracking, did they converge on the same providers?
+\end{enumerate}
+
+Relative to non-EU publishers, EU publishers added fewer providers, particularly those absent for at least three months. The most widely used providers experienced a larger relative shortfall in reach when measured in percentage points, but the estimated proportional changes were similar across provider groups. Tracking became more concentrated within EU websites relative to non-EU websites. I find little evidence of a corresponding increase in concentration across websites.
+
+\section{2. Data and empirical approach}\label{data-and-empirical-approach}
+
+I use the authors' balanced panel, which follows 294 websites for 32 months, from May 2017 to December 2019. Following their audience classification, I compare 67 EU publishers, with 227 non-EU publishers. I exclude unidentified providers, and I keep months in which a site has no identified providers whenever the outcome is still defined.
+
+For publisher-level outcomes, I estimate the same two-way fixed effects regression as in the replication:
+\[Y_{it}=\alpha_i+\lambda_t+\delta\,(EU_i\times Post_t)+u_{it}.\]
+$Y_{it}$ is the outcome for publisher $i$ in month $t$, $EU_i$ identifies EU publishers, and $Post_t$ equals one from May 2018 onwards. Since the panel is balanced, $\hat{\delta}$ equals the change in the EU mean minus the change in the non-EU mean. I use the same comparison for concentration measures that are defined at the group level. For proportional changes in reach, I compare growth factors instead, so the assumption becomes that both groups would have grown at the same proportional rate.
+
+I use all available baseline months for each outcome, which keeps the main estimates close to the original design. A causal interpretation requires that, without GDPR, EU and non-EU publishers would have followed parallel trends on the relevant scale. One plausible reason this might fail is that the enforcement date was known well in advance, so publishers could have adjusted before May. Providers could also have changed their services globally in response to GDPR, affecting both groups. I therefore show when the changes happened, and I interpret the estimates as changes relative to non-EU publishers. The \hyperref[appendix]{appendix} reports alternative baseline windows, synthetic difference-in-differences (SDID), and the full set of estimates.
+
+\section{3. Did publishers add fewer providers or drop more?}\label{did-publishers-add-fewer-providers-or-drop-more}
+
+Reviewing how a prospective provider handles personal data may be costly. If GDPR raised this cost, a publisher might keep its existing providers while becoming more selective about adding new ones. On the other hand, it might respond by removing existing providers. Either response would lower the number of providers relative to what it would otherwise have been.
+
+I count an addition when a provider appears after being absent in the preceding month, and a removal when the reverse happens. However, a brief interruption in detection could generate both, so I also count additions where the provider was absent for all of the preceding three months. Table 1 reports the number of providers and these monthly flows.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrrrr@{}}
+\caption{Table 1. Provider counts and monthly turnover}\tabularnewline
+\toprule\noalign{}
+Outcome & EU pre & EU post & Non-EU pre & Non-EU post & DiD & 95\% CI \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & EU pre & EU post & Non-EU pre & Non-EU post & DiD & 95\% CI \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & 11.06 & 13.74 & 6.50 & 11.31 & $-$2.133 & {[}$-$4.099, $-$0.167{]} \\
+Additions & 1.39 & 1.12 & 0.92 & 0.92 & $-$0.265 & {[}$-$0.469, $-$0.062{]} \\
+Added after $\geq$3 months absent & 1.21 & 0.85 & 0.83 & 0.71 & $-$0.239 & {[}$-$0.422, $-$0.056{]} \\
+Removals & 1.08 & 1.06 & 0.59 & 0.76 & $-$0.186 & {[}$-$0.391, 0.018{]} \\
+\end{longtable}\endgroup
+\notes{Values are per publisher-month. The baseline contains 12 months for counts, 11 for one-month transitions, and 9 for three-month absences. All rows use 20 post months. Welch intervals compare publisher-level changes. The three-month measure is a subset of additions.}
+
+Both groups used more providers over time, but the increase was smaller among EU publishers, leaving a relative difference of 2.13 providers. As in the replication, this is a slower increase rather than an absolute decline. Monthly additions fell from 1.39 to 1.12 among EU publishers and barely changed among non-EU publishers. EU publishers added 0.239 fewer providers per month after an absence of at least three months, relative to the change among non-EU publishers. This difference amounts to about 20\% of the EU pre-enforcement mean of 1.207. The confidence interval excludes zero in all four specifications in \hyperref[b]{Appendix B}.
+
+I find little evidence of a sustained increase in removals, as the estimate is negative and imprecise. Note that a significant estimate for additions alongside an insignificant estimate for removals does not by itself show that the two coefficients differ. These counts also cannot tell me whether an individual provider became more likely to stay, since the number of providers available to drop changed as well. Likewise, a provider returning after three months may already be familiar to the publisher. Thus, the evidence suggests less frequent adoption or readoption of providers, although I cannot observe compliance costs or contracts directly.
+
+\section{4. Did widely used providers lose disproportionately more reach?}\label{did-widely-used-providers-lose-disproportionately-more-reach}
+
+If large firms can spread compliance costs across more customers, they may have an advantage in keeping or attracting publishers. The original paper finds a larger absolute decline in the number of trackers supplied by high-share firms. However, this difference is hard to interpret, because a widely used provider has more room to lose reach in percentage points.
+
+I rank providers by the number of distinct publishers they reached from May through August 2017. I fix the top ten and the remaining providers observed in those months, and begin estimation in September. Reach is the fraction of sites using the average provider in a group. Table 2 compares proportional growth in reach and directly tests whether it differed by provider size.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Table 2. Proportional changes in provider reach}\tabularnewline
+\toprule\noalign{}
+Reach & EU growth & Non-EU growth & Relative change & 95\% CI (\%) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Reach & EU growth & Non-EU growth & Relative change & 95\% CI (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Top ten & 14.8\% & 58.9\% & $-$27.8\% & {[}$-$36.3, $-$18.2{]} \\
+Other providers & 7.4\% & 45.4\% & $-$26.1\% & {[}$-$36.1, $-$12.0{]} \\
+Top ten / other & 6.8\% & 9.3\% & $-$2.2\% & {[}$-$13.7, 11.5{]} \\
+\end{longtable}\endgroup
+\notes{Relative change divides the EU post/pre ratio by the non-EU post/pre ratio, subtracts one, and multiplies by 100. The last row applies the same calculation to the top-ten/other reach ratio. Tables 2 and 3 use 999 bootstrap draws of publisher histories within audience groups, holding the ranking fixed.}
+
+Before enforcement, the average top-ten provider reached 33.25\% of EU sites, compared with only 2.91\% for other providers. Reach grew in both groups of publishers. The EU shortfall in growth relative to non-EU sites was 7.85 percentage points larger for the top ten than for other providers. On a proportional scale, however, the EU growth factor was 27.8\% below the non-EU growth factor for the top ten and 26.1\% below it for other providers. Comparing these two relative growth factors gives an estimated disadvantage of 2.2\% for the top ten.
+
+The much higher initial reach of the top ten can therefore explain why the absolute gap is so large. The proportional estimates are close, although the 95\% confidence interval allows anything from a 13.7\% disadvantage to an 11.5\% advantage for the top ten. \hyperref[c]{Appendix C} reports the absolute comparisons and alternative definitions of large providers, and \hyperref[d]{Appendix D} reports both scales and alternative dates.
+
+\section{5. Did publishers concentrate on the same providers?}\label{did-publishers-concentrate-on-the-same-providers}
+
+Suppose two publishers each move from four equally used providers to two. Each publisher's concentration index will rise. However, whether concentration also increases across publishers depends on which two providers each one keeps. Peukert et al.~(2022) and Johnson et al.~(2023) document increases in concentration among web technology vendors around enforcement. I ask whether consolidation within individual sites also coincides with a shift toward common providers over the longer post-enforcement period in this sample. Table 3 uses three measures:
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item Within-site HHI: within each site, I sum the squared provider shares of distinct trackers, then average this Herfindahl--Hirschman index across sites.
+\item Aggregate link HHI: across sites, I calculate each provider's share of all publisher--provider links in an audience group and sum the squared shares.
+\item Jaccard similarity: for each pair of sites, I divide the number of shared providers by the number used by either site, then average across pairs.
+\end{itemize}
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrrrr@{}}
+\caption{Table 3. Concentration within sites and overlap across sites}\tabularnewline
+\toprule\noalign{}
+Measure & EU pre & EU post & Non-EU pre & Non-EU post & DiD & 95\% CI \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Measure & EU pre & EU post & Non-EU pre & Non-EU post & DiD & 95\% CI \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Within-site HHI & 0.2189 & 0.2472 & 0.3204 & 0.2702 & 0.0785 & {[}0.0453, 0.1134{]} \\
+Aggregate link HHI & 0.0166 & 0.0162 & 0.0189 & 0.0201 & $-$0.0015 & {[}$-$0.0040, 0.0012{]} \\
+Jaccard similarity & 0.1086 & 0.1342 & 0.0701 & 0.1358 & $-$0.0401 & {[}$-$0.0560, $-$0.0254{]} \\
+\end{longtable}\endgroup
+\notes{Each month receives equal weight. All identified providers are eligible, including later entrants. Within-site HHI excludes empty site-months, and Jaccard similarity excludes pairs with an empty union. Resampling publishers preserves dependence between pairs that share a site. All three indices range from zero to one.}
+
+Within-site HHI rose by 0.028 among EU publishers and fell by 0.050 among non-EU publishers, giving a relative increase of 0.078. Part of this increase can follow mechanically from using fewer providers. The aggregate link HHI, on the other hand, shows no clear relative increase. Note that it measures the concentration of observed relationships in this sample, so it says little about revenue shares or market power.
+
+The negative overlap estimate can be misleading on its own. Publishers became more similar in both groups, but non-EU publishers started with much lower overlap and caught up. To see how much of this convergence coincided with enforcement, Figure 1 plots the monthly paths behind the estimates.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\captionof{figure}{Figure 1. When did the two groups converge?}
+\includegraphics[width=\linewidth]{monthly.png}
+\notes{The dotted vertical line marks May 2018, and each line is the monthly statistic for the indicated group. The two panels use different vertical scales.}
+\end{minipage}
+
+The overlap gap had already narrowed from 0.045 in September 2017 to 0.009 in April 2018. Using April alone as the baseline reduces the estimated change in overlap from $-0.040$ to $-0.011$, with a 95\% interval of $[-0.028,0.006]$. The within-site HHI estimate also falls by about two-thirds, from 0.078 to 0.026, but its interval remains above zero ($[0.002,0.050]$). The evidence for increased concentration within sites therefore holds up better to this timing check. Publishers may have adjusted in anticipation of enforcement, although unrelated differences in trends could produce the same pattern. \hyperref[d]{Appendix D} reports the alternative baselines.
+
+\section{6. Discussion}\label{discussion}
+
+The replication shows that tracking grew more slowly on EU websites after enforcement. Following individual providers helps explain how publishers adjusted. If I looked only at which providers publishers dropped, I would miss the most consistent finding. EU publishers added fewer providers per month, relative to non-EU publishers, among those providers that had been absent for several months.
+
+The alternative specifications help narrow this finding (\hyperref[b]{Table B1}). I estimate both ordinary and synthetic DiD, using either the full pre-enforcement period or a baseline ending in December 2017. Across these four specifications, the estimated relative decline in additions after at least three months of absence ranges from 0.20 to 0.42 providers per site per month. All four 95\% intervals exclude zero. When I count all additions, however, the full-period estimate falls in magnitude from 0.27 to 0.13 under synthetic DiD, and its interval includes zero. I therefore have more confidence in the decline in additions after a sustained absence than in a general slowdown in provider turnover.
+
+For a provider trying to attract publishers, fewer additions could mean fewer opportunities to gain customers. Yet the reach estimates give little indication that this adjustment systematically favored the most widely used providers. Their larger shortfall in percentage points looks much less pronounced once I account for their higher initial reach. Similarly, tracking became more concentrated within EU websites relative to non-EU websites, yet I find little evidence of a corresponding increase in the concentration of publisher--provider relationships across websites.
+
+Changing the baseline also helps distinguish which conclusions about competition depend on the timing of enforcement (\hyperref[d]{Table D2}). Using April 2018 alone as the baseline reverses the estimated proportional difference in reach between the top ten and other providers, from $-2.2\%$ to $+3.2\%$. Both intervals include zero, and neither baseline shows a clear increase in aggregate link concentration. The magnitude of the increase in concentration within websites, however, depends heavily on the baseline. Even the placebo comparison, which uses only months before enforcement, shows a relative increase in within-site HHI of 0.059. Publishers may have adjusted in anticipation of GDPR, but unrelated differences in trends could generate the same pattern. I would therefore be cautious about attributing the full increase of 0.078 to enforcement.
+
+A provider that reappears after several months may also be familiar to the publisher. To determine whether GDPR made it harder for new providers to acquire customers, I would need to distinguish first-time adoption from renewed use and identify which providers each publisher could have adopted.
+
+One way to better assess anticipation would be to extend the panel back several years before GDPR was adopted in April 2016. I could then examine whether EU and non-EU publishers were already following different trends before adoption and estimate how the gap evolved between adoption and enforcement in May 2018. I could also vary the assumed start of the adjustment period while keeping the same pre-adoption baseline. If the groups followed similar trends before adoption and began to diverge as enforcement approached, this would lend support to the anticipation explanation, although other changes during that period could still account for the divergence. A longer history would also help distinguish new relationships from returning ones. Finally, data on a broader sample of publishers and their spending with each provider would help me estimate differences in reach more precisely and examine whether large providers gained revenue share even if their relative reach changed little.
+
+\section{References}\label{references}
+
+Miller, K. M., K. Lukic, and B. Skiera (2026). \href{https://doi.org/10.1016/j.ijresmar.2025.03.002}{The impact of the General Data Protection Regulation (GDPR) on online tracking}. \emph{International Journal of Research in Marketing}, 43(1), 48--70. \href{https://github.com/karlolukic/impact-of-GDPR-on-online-tracking}{Data and replication materials}.
+
+Peukert, C., S. Bechtold, M. Batikas, and T. Kretschmer (2022). \href{https://doi.org/10.1287/mksc.2021.1339}{Regulatory spillovers and data governance: Evidence from the GDPR}. \emph{Marketing Science}, 41(4), 746--768.
+
+Johnson, G. A., S. K. Shriver, and S. G. Goldberg (2023). \href{https://www.gsb.stanford.edu/faculty-research/publications/privacy-market-concentration-intended-unintended-consequences-gdpr}{Privacy and market concentration: Intended and unintended consequences of the GDPR}. \emph{Management Science}, 69(10), 5695--5721.
+
+Arkhangelsky, D., S. Athey, D. A. Hirshberg, G. W. Imbens, and S. Wager (2021). \href{https://arxiv.org/abs/1812.09970}{Synthetic difference-in-differences}. \emph{American Economic Review}, 111(12), 4088--4118.
+
+\clearpage\renewcommand{\arraystretch}{1.06}\section{Appendix}\label{appendix}
+
+The tables below report every estimated contrast, including imprecise ones. Publisher and month effects absorb persistent publisher differences and common monthly shocks. For the balanced outcomes, I compute the fixed-effects coefficient directly from changes in publisher means. I report standard errors when available and percentile intervals for bootstrap estimates. All intervals are pointwise, so they do not adjust for multiple comparisons or for common shocks across publishers.
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \hyperref[a]{A. Publisher-level estimates}: full fixed-effects results, including net additions.
+\item \hyperref[b]{B. Changing the estimator and baseline}: ordinary DiD and SDID under two baselines.
+\item \hyperref[c]{C. Alternative definitions of large providers}: triple differences by provider size.
+\item \hyperref[d]{D. Reach, concentration, and overlap}: group-level means and alternative timing.
+\item \hyperref[e]{E. Enforcement timing and lagged outcomes}: dropping transition months and a placebo cutoff.
+\item \hyperref[f]{F. Monthly coefficients}: month-by-month paths relative to April 2018.
+\item \hyperref[g]{G. Synthetic weighting and implementation checks}: fit, weight diagnostics, and a second implementation.
+\end{itemize}
+
+\phantomsection\label{a}
+\subsection{A. Publisher-level estimates}\label{a.-publisher-level-estimates}
+
+Table A1 adds net additions and the balanced concentration sample used in the original paper to the main turnover estimates. Net additions equal additions minus removals. Since the number of providers is a stock, the average monthly net change need not equal the estimated change in the stock.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{longtable}[]{@{}lrrrrrrr@{}}
+\caption{Table A1. Full baseline with publisher and month fixed effects}\tabularnewline
+\toprule\noalign{}
+Outcome & Sites & Obs. & EU pre & Non-EU pre & DiD & SE & 95\% CI \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & Sites & Obs. & EU pre & Non-EU pre & DiD & SE & 95\% CI \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & 294 & 9408 & 11.065 & 6.503 & $-$2.133 & 0.991 & {[}$-$4.099, $-$0.167{]} \\
+Additions & 294 & 9114 & 1.385 & 0.918 & $-$0.265 & 0.103 & {[}$-$0.469, $-$0.062{]} \\
+Removals & 294 & 9114 & 1.076 & 0.594 & $-$0.186 & 0.103 & {[}$-$0.391, 0.018{]} \\
+Net additions & 294 & 9114 & 0.309 & 0.324 & $-$0.079 & 0.079 & {[}$-$0.236, 0.078{]} \\
+Added after $\geq$3 months absent & 294 & 8526 & 1.207 & 0.832 & $-$0.239 & 0.092 & {[}$-$0.422, $-$0.056{]} \\
+Within-site HHI & 292 & 8176 & 0.219 & 0.320 & 0.077 & 0.017 & {[}0.044, 0.111{]} \\
+Top-ten tracker share (pp) & 292 & 8176 & 49.039 & 45.979 & $-$4.385 & 2.198 & {[}$-$8.725, $-$0.045{]} \\
+\end{longtable}\endgroup
+\notes{Welch standard errors use one change per publisher. The last two outcomes start in September 2017 and require identified providers in every month. The top-ten share weights distinct trackers within a site. Obs. counts site-months, and pp denotes percentage points.}
+
+The net change is imprecise because additions and removals both declined relative to non-EU publishers. The balanced within-site HHI estimate of 0.077 is close to the estimate of 0.078 in Table 3, so excluding the two non-EU sites with incomplete HHI histories makes little difference.
+
+\phantomsection\label{b}
+\subsection{B. Changing the estimator and baseline}\label{b.-changing-the-estimator-and-baseline}
+
+Following Arkhangelsky et al.~(2021), SDID weights non-EU publishers so that their pre-period path matches the EU path up to a constant. It also weights baseline months using non-EU publishers' post-period outcomes. I refit both sets of weights for each outcome. Table B1 separates the effect of weighting from the effect of excluding January--April 2018, when publishers may already have been preparing for enforcement.
+
+\begingroup\scriptsize\setlength{\tabcolsep}{4pt}\begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Table B1. All 40 estimates under ordinary and synthetic DiD}\tabularnewline
+\toprule\noalign{}
+Outcome & Baseline & Pre months & Sites & DiD {[}95\% CI{]} & SDID {[}95\% CI{]} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & Baseline & Pre months & Sites & DiD {[}95\% CI{]} & SDID {[}95\% CI{]} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & Full & 12 & 294 & $-$2.1331 {[}$-$3.9691, $-$0.2607{]} & $-$1.2612 {[}$-$2.5259, $-$0.0007{]} \\
+Providers & Early & 8 & 294 & $-$2.1883 {[}$-$4.1763, 0.1473{]} & $-$2.5815 {[}$-$4.6035, $-$0.1165{]} \\
+Additions & Full & 11 & 294 & $-$0.2654 {[}$-$0.4805, $-$0.0770{]} & $-$0.1253 {[}$-$0.3712, 0.0890{]} \\
+Additions & Early & 7 & 294 & $-$0.3562 {[}$-$0.6102, $-$0.1240{]} & $-$0.3426 {[}$-$0.6289, $-$0.0856{]} \\
+Removals & Full & 11 & 294 & $-$0.1863 {[}$-$0.4119, 0.0357{]} & $-$0.1229 {[}$-$0.4397, 0.1202{]} \\
+Removals & Early & 7 & 294 & $-$0.0661 {[}$-$0.2757, 0.1368{]} & $-$0.0784 {[}$-$0.3333, 0.1566{]} \\
+Net additions & Full & 11 & 294 & $-$0.0791 {[}$-$0.2296, 0.0769{]} & $-$0.1633 {[}$-$0.3244, 0.0121{]} \\
+Net additions & Early & 7 & 294 & $-$0.2901 {[}$-$0.4943, $-$0.1142{]} & $-$0.3178 {[}$-$0.5805, $-$0.0958{]} \\
+Added after $\geq$3 months absent & Full & 9 & 294 & $-$0.2392 {[}$-$0.4196, $-$0.0705{]} & $-$0.2011 {[}$-$0.4379, $-$0.0115{]} \\
+Added after $\geq$3 months absent & Early & 5 & 294 & $-$0.4125 {[}$-$0.6267, $-$0.2014{]} & $-$0.4152 {[}$-$0.6777, $-$0.1879{]} \\
+Presence gap (pp) & Full & 8 & 294 & $-$7.8547 {[}$-$11.2374, $-$4.3262{]} & $-$5.3963 {[}$-$8.3092, $-$2.4453{]} \\
+Presence gap (pp) & Early & 4 & 294 & $-$8.8118 {[}$-$13.4548, $-$4.1006{]} & $-$9.1090 {[}$-$13.6941, $-$4.4723{]} \\
+Addition gap (pp) & Full & 8 & 294 & 0.1562 {[}$-$0.5954, 0.8478{]} & $-$0.3183 {[}$-$1.1028, 0.3250{]} \\
+Addition gap (pp) & Early & 4 & 294 & $-$0.7706 {[}$-$1.7749, 0.0644{]} & $-$0.7810 {[}$-$1.7994, 0.0362{]} \\
+Removal gap (pp) & Full & 8 & 294 & $-$0.0889 {[}$-$0.5273, 0.3114{]} & $-$0.0993 {[}$-$0.6071, 0.2585{]} \\
+Removal gap (pp) & Early & 4 & 294 & $-$0.0747 {[}$-$0.7107, 0.5714{]} & $-$0.0855 {[}$-$0.8169, 0.5163{]} \\
+Within-site HHI & Full & 8 & 292 & 0.0772 {[}0.0448, 0.1097{]} & 0.0262 {[}0.0032, 0.0504{]} \\
+Within-site HHI & Early & 4 & 292 & 0.1058 {[}0.0627, 0.1537{]} & 0.1010 {[}0.0507, 0.1472{]} \\
+Top-ten tracker share (pp) & Full & 8 & 292 & $-$4.3850 {[}$-$8.8546, 0.0792{]} & $-$2.4059 {[}$-$6.4641, 0.7034{]} \\
+Top-ten tracker share (pp) & Early & 4 & 292 & $-$4.6919 {[}$-$9.4521, 0.6816{]} & $-$4.4301 {[}$-$9.1076, 0.9969{]} \\
+\end{longtable}\endgroup
+\notes{The early baseline ends in December 2017. Both baselines use 20 post months and 67 EU sites. Each interval uses 399 stratified publisher bootstrap draws with seed 5200, which explains the small differences from the Welch intervals in Table A1. Gap outcomes subtract the other-provider rate from the top-ten rate.}
+
+The estimate for additions after a three-month absence stays negative in all four combinations. The estimate for all additions, however, becomes imprecise under full-window SDID. For within-site HHI, the baseline matters a lot for the synthetic estimate, which falls from 0.101 to 0.026 when January--April 2018 is included. Since the weights differ by outcome, the separate synthetic flow estimates need not add up.
+
+\phantomsection\label{c}
+\subsection{C. Alternative definitions of large providers}\label{c.-alternative-definitions-of-large-providers}
+
+For each site and month, I divide the number of providers present in each size group by the number of eligible providers in that group. I then take the difference between the two rates and apply DiD, which makes this a triple difference across audience, time, and provider size. I repeat the calculation for additions and removals using the same denominators, so these measure unconditional transitions.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrrrr@{}}
+\caption{Table C1. Differences by baseline reach, in percentage points}\tabularnewline
+\toprule\noalign{}
+Definition & Gap & EU pre & Non-EU pre & DDD & SE & 95\% CI \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Definition & Gap & EU pre & Non-EU pre & DDD & SE & 95\% CI \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Top 10 & Providers & 30.338 & 20.937 & $-$7.855 & 1.944 & {[}$-$11.705, $-$4.004{]} \\
+Top 10 & Additions & 2.255 & 2.615 & 0.156 & 0.373 & {[}$-$0.583, 0.895{]} \\
+Top 10 & Removals & 1.108 & 0.982 & $-$0.089 & 0.242 & {[}$-$0.570, 0.392{]} \\
+Top 20 & Providers & 22.833 & 14.278 & $-$5.206 & 1.797 & {[}$-$8.771, $-$1.640{]} \\
+Top 20 & Additions & 2.351 & 1.924 & $-$0.528 & 0.258 & {[}$-$1.040, $-$0.017{]} \\
+Top 20 & Removals & 1.471 & 0.970 & $-$0.365 & 0.170 & {[}$-$0.702, $-$0.029{]} \\
+Top 10 excluding Google & Providers & 25.346 & 17.041 & $-$6.436 & 1.840 & {[}$-$10.081, $-$2.790{]} \\
+Top 10 excluding Google & Additions & 2.220 & 2.253 & $-$0.161 & 0.372 & {[}$-$0.899, 0.578{]} \\
+Top 10 excluding Google & Removals & 1.186 & 0.974 & $-$0.169 & 0.265 & {[}$-$0.695, 0.358{]} \\
+\end{longtable}\endgroup
+\notes{All rows use 294 sites and 28 months (8,232 site-months). Welch inference uses site-level changes in the gap. Excluding Google leaves nine large firms and keeps the original comparison set.}
+
+The absolute presence gap shrinks under all three definitions, while the differences in monthly additions and removals are less precise. Note that an absolute gap can narrow even when both size groups grow proportionally more slowly than their non-EU counterparts, which is what Table 2 shows.
+
+\phantomsection\label{d}
+\subsection{D. Reach, concentration, and overlap}\label{d.-reach-concentration-and-overlap}
+
+Table D1 reports the group-level means behind the proportional results and the concentration measures. The ratio rows divide the top-ten rate by the other-provider rate within each group and period, and their effect is a ratio of growth factors expressed as a percentage change. Only the level rows use subtraction.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrrrr@{}}
+\caption{Table D1. Full-baseline group means and contrasts}\tabularnewline
+\toprule\noalign{}
+Measure & Scale & EU pre & EU post & Non-EU pre & Non-EU post & Estimate {[}95\% CI{]} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Measure & Scale & EU pre & EU post & Non-EU pre & Non-EU post & Estimate {[}95\% CI{]} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\group{7}{Provider reach}
+Top ten & Level & 33.2463 & 38.1567 & 22.5881 & 35.8877 & $-$8.3891 {[}$-$12.4171, $-$4.3020{]} \\
+Top ten & \% & 33.2463 & 38.1567 & 22.5881 & 35.8877 & $-$27.7625 {[}$-$36.3108, $-$18.1560{]} \\
+Other providers & Level & 2.9087 & 3.1244 & 1.6514 & 2.4015 & $-$0.5344 {[}$-$0.9305, $-$0.0638{]} \\
+Other providers & \% & 2.9087 & 3.1244 & 1.6514 & 2.4015 & $-$26.1360 {[}$-$36.1439, $-$11.9617{]} \\
+Top ten / other & \% & 11.4301 & 12.2124 & 13.6784 & 14.9437 & $-$2.2020 {[}$-$13.7436, 11.4962{]} \\
+Presence gap (pp) & Level & 30.3376 & 35.0323 & 20.9367 & 33.4861 & $-$7.8547 {[}$-$11.5172, $-$3.9549{]} \\
+\addlinespace
+\group{7}{Monthly additions}
+Top-ten additions & Level & 2.6679 & 1.3433 & 2.8579 & 1.4824 & 0.0509 {[}$-$0.6802, 0.7918{]} \\
+Top-ten additions & \% & 2.6679 & 1.3433 & 2.8579 & 1.4824 & $-$2.9292 {[}$-$29.7537, 36.3957{]} \\
+Other additions & Level & 0.4131 & 0.2977 & 0.2430 & 0.2329 & $-$0.1053 {[}$-$0.1698, $-$0.0333{]} \\
+Other additions & \% & 0.4131 & 0.2977 & 0.2430 & 0.2329 & $-$24.8153 {[}$-$39.3920, $-$5.6214{]} \\
+Addition ratio & \% & 6.4588 & 4.5125 & 11.7599 & 6.3637 & 29.1098 {[}$-$9.6100, 88.2210{]} \\
+Addition gap (pp) & Level & 2.2548 & 1.0456 & 2.6149 & 1.2494 & 0.1562 {[}$-$0.5635, 0.8883{]} \\
+\addlinespace
+\group{7}{Concentration and overlap}
+Providers per site & Level & 11.7612 & 13.7366 & 7.0017 & 11.3079 & $-$2.3309 {[}$-$4.0141, $-$0.4727{]} \\
+Within-site HHI & Level & 0.2189 & 0.2472 & 0.3204 & 0.2702 & 0.0785 {[}0.0453, 0.1134{]} \\
+Aggregate link HHI & Level & 0.0166 & 0.0162 & 0.0189 & 0.0201 & $-$0.0015 {[}$-$0.0040, 0.0012{]} \\
+Top-ten link share (pp) & Level & 28.2539 & 27.8225 & 32.1798 & 32.0293 & $-$0.2809 {[}$-$2.8931, 2.6252{]} \\
+Jaccard similarity & Level & 0.1086 & 0.1342 & 0.0701 & 0.1358 & $-$0.0401 {[}$-$0.0560, $-$0.0254{]} \\
+Equal-pair match & Level & 0.0273 & 0.0340 & 0.0259 & 0.0396 & $-$0.0070 {[}$-$0.0128, $-$0.0016{]} \\
+Link-weighted match & Level & 0.0157 & 0.0156 & 0.0184 & 0.0198 & $-$0.0016 {[}$-$0.0040, 0.0009{]} \\
+\end{longtable}\endgroup
+\notes{Presence, addition, and share levels are percentages, so their level effects are percentage points. HHI and similarity measures are fractions, and providers per site is a count. Each month receives equal weight. Intervals use 999 bootstrap draws with seed 5201.}
+
+The top ten's share of all links changes little relative to non-EU publishers. For comparison, pooling both groups gives an aggregate HHI of 0.01747 before and 0.01846 after enforcement. However, this pooled increase is only descriptive, since it has no comparison group.
+
+Overlap can also fall mechanically when portfolios shrink. I therefore calculate the probability that two distinct sites pick the same provider if each draws one provider at random from its nonempty portfolio. The equal-pair version weights each eligible pair equally, while the link-weighted version weights pairs by the product of their portfolio sizes. Table D2 shows how all of these comparisons change with the baseline.
+
+\begingroup\scriptsize\setlength{\tabcolsep}{2.25pt}\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Table D2. Alternative timing for group-level contrasts}\tabularnewline
+\toprule\noalign{}
+Measure & Scale & Early & April only & January placebo \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Measure & Scale & Early & April only & January placebo \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\group{5}{Provider reach}
+Top ten & Level & $-$9.4567 {[}$-$14.4208, $-$4.3909{]} & $-$4.0312 {[}$-$7.0877, $-$0.6895{]} & $-$2.1352 {[}$-$5.3440, 0.7050{]} \\
+Top ten & \% & $-$33.9813 {[}$-$43.8283, $-$21.6983{]} & $-$11.6295 {[}$-$18.9882, $-$2.9547{]} & $-$14.9761 {[}$-$23.7494, $-$6.1294{]} \\
+Other providers & Level & $-$0.6449 {[}$-$1.1433, $-$0.1019{]} & $-$0.3236 {[}$-$0.6732, 0.0361{]} & $-$0.2211 {[}$-$0.5300, 0.0549{]} \\
+Other providers & \% & $-$32.6093 {[}$-$43.7992, $-$15.9536{]} & $-$14.3601 {[}$-$24.5408, $-$2.7072{]} & $-$15.7924 {[}$-$24.9161, $-$4.9562{]} \\
+Top ten / other & \% & $-$2.0359 {[}$-$16.5801, 14.9421{]} & 3.1885 {[}$-$7.7857, 16.2048{]} & 0.9694 {[}$-$9.6688, 10.9817{]} \\
+Presence gap (pp) & Level & $-$8.8118 {[}$-$13.4781, $-$4.1064{]} & $-$3.7076 {[}$-$6.6919, $-$0.5576{]} & $-$1.9142 {[}$-$4.9313, 0.8390{]} \\
+\addlinespace
+\group{5}{Monthly additions}
+Top-ten additions & Level & $-$0.9204 {[}$-$1.8681, $-$0.0798{]} & 2.6540 {[}0.5139, 4.6710{]} & $-$1.9426 {[}$-$3.4606, $-$0.5375{]} \\
+Top-ten additions & \% & $-$35.7355 {[}$-$54.8740, $-$5.0536{]} & 90.3680 {[}$-$3.9261, 354.8976{]} & $-$50.6944 {[}$-$72.6655, $-$15.3757{]} \\
+Other additions & Level & $-$0.1498 {[}$-$0.2417, $-$0.0463{]} & $-$0.0630 {[}$-$0.2231, 0.0775{]} & $-$0.0890 {[}$-$0.2088, 0.0360{]} \\
+Other additions & \% & $-$37.7155 {[}$-$52.4666, $-$11.8148{]} & $-$13.9390 {[}$-$42.5586, 36.3719{]} & $-$29.5692 {[}$-$49.2365, $-$1.0616{]} \\
+Addition ratio & \% & 3.1790 {[}$-$31.0822, 51.4662{]} & 121.2013 {[}32.8797, 335.6561{]} & $-$29.9943 {[}$-$58.8820, 7.7996{]} \\
+Addition gap (pp) & Level & $-$0.7706 {[}$-$1.6666, 0.0867{]} & 2.7169 {[}0.5684, 4.6691{]} & $-$1.8536 {[}$-$3.2987, $-$0.5261{]} \\
+\addlinespace
+\group{5}{Concentration and overlap}
+Providers per site & Level & $-$2.6391 {[}$-$4.7421, $-$0.4441{]} & $-$1.3758 {[}$-$2.5962, $-$0.0195{]} & $-$0.6163 {[}$-$1.7283, 0.4247{]} \\
+Within-site HHI & Level & 0.1080 {[}0.0627, 0.1521{]} & 0.0257 {[}0.0016, 0.0501{]} & 0.0591 {[}0.0276, 0.0879{]} \\
+Aggregate link HHI & Level & $-$0.0020 {[}$-$0.0049, 0.0012{]} & 0.0004 {[}$-$0.0018, 0.0030{]} & $-$0.0009 {[}$-$0.0028, 0.0009{]} \\
+Top-ten link share (pp) & Level & $-$0.2461 {[}$-$3.6179, 3.1843{]} & 0.8388 {[}$-$1.3819, 3.4405{]} & 0.0697 {[}$-$2.2559, 2.0112{]} \\
+Jaccard similarity & Level & $-$0.0469 {[}$-$0.0655, $-$0.0296{]} & $-$0.0108 {[}$-$0.0277, 0.0065{]} & $-$0.0136 {[}$-$0.0274, $-$0.0002{]} \\
+Equal-pair match & Level & $-$0.0083 {[}$-$0.0156, $-$0.0022{]} & $-$0.0014 {[}$-$0.0070, 0.0043{]} & $-$0.0027 {[}$-$0.0071, 0.0014{]} \\
+Link-weighted match & Level & $-$0.0020 {[}$-$0.0049, 0.0010{]} & 0.0004 {[}$-$0.0017, 0.0028{]} & $-$0.0010 {[}$-$0.0028, 0.0009{]} \\
+\end{longtable}\endgroup
+\notes{Each cell gives the estimate and 95\% interval. Early uses September--December 2017 as the baseline, and April only uses April 2018. Both compare against May 2018--December 2019. The placebo compares January--April 2018 against September--December 2017, entirely before enforcement.}
+
+Equal-pair matching supports the full-window overlap pattern, but giving larger portfolios more weight weakens it. The placebo already shows relative changes in overlap and within-site HHI before enforcement. The April-only addition estimates also show how sensitive monthly flows can be to a single reference month. Since an April baseline is noisy and may include anticipation, I use it only to assess timing.
+
+\phantomsection\label{e}
+\subsection{E. Enforcement timing and lagged outcomes}\label{e.-enforcement-timing-and-lagged-outcomes}
+
+A brief adjustment around May could dominate a monthly average. Table E1 first removes March--June 2018, and then, as a placebo, moves the cutoff to January using only pre-enforcement months.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lllrr@{}}
+\caption{Table E1. Transition exclusion and placebo estimates}\tabularnewline
+\toprule\noalign{}
+Model & Outcome & Check & Estimate & 95\% CI \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Model & Outcome & Check & Estimate & 95\% CI \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Turnover & Providers & Omit transition & $-$2.466 & {[}$-$4.687, $-$0.245{]} \\
+Turnover & Additions & Omit transition & $-$0.437 & {[}$-$0.682, $-$0.191{]} \\
+Turnover & Removals & Omit transition & $-$0.175 & {[}$-$0.389, 0.039{]} \\
+Turnover & Providers & January placebo & $-$0.616 & {[}$-$1.796, 0.563{]} \\
+Turnover & Additions & January placebo & $-$0.459 & {[}$-$0.947, 0.029{]} \\
+Turnover & Removals & January placebo & 0.184 & {[}$-$0.177, 0.545{]} \\
+\addlinespace
+Size gap (pp) & Providers & Omit transition & $-$9.119 & {[}$-$13.626, $-$4.613{]} \\
+Size gap (pp) & Additions & Omit transition & $-$0.508 & {[}$-$1.321, 0.306{]} \\
+Size gap (pp) & Removals & Omit transition & $-$0.007 & {[}$-$0.567, 0.553{]} \\
+Size gap (pp) & Providers & January placebo & $-$1.914 & {[}$-$4.730, 0.902{]} \\
+Size gap (pp) & Additions & January placebo & $-$1.854 & {[}$-$3.265, $-$0.442{]} \\
+Size gap (pp) & Removals & January placebo & 0.028 & {[}$-$0.764, 0.821{]} \\
+\addlinespace
+Concentration & Within-site HHI & Omit transition & 0.097 & {[}0.057, 0.138{]} \\
+Concentration & Top-ten tracker share (pp) & Omit transition & $-$4.799 & {[}$-$9.885, 0.288{]} \\
+Concentration & Within-site HHI & January placebo & 0.057 & {[}0.026, 0.089{]} \\
+Concentration & Top-ten tracker share (pp) & January placebo & $-$0.614 & {[}$-$3.997, 2.769{]} \\
+\end{longtable}\endgroup
+\notes{The omitted-month check keeps the original outcome definitions. The placebo compares January--April 2018 with September--December 2017. Intervals use publisher-level changes.}
+
+The decline in additions persists when the transition months are omitted. However, the placebo estimate for additions is also negative, and the size gap in additions and the within-site HHI show clearer changes before enforcement. This limits how sharply these changes can be attributed to enforcement itself.
+
+Dropping a month from estimation can still leave it in the history used to classify an addition or removal. Table E2 therefore delays the first post month until the full lookback period falls after April.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrr@{}}
+\caption{Table E2. Lookback periods that exclude January--April 2018}\tabularnewline
+\toprule\noalign{}
+Outcome & First post month & DiD & SDID \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & First post month & DiD & SDID \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Additions & 2018-06 & $-$0.373 & $-$0.363 \\
+Removals & 2018-06 & $-$0.053 & $-$0.060 \\
+Net additions & 2018-06 & $-$0.320 & $-$0.351 \\
+Added after $\geq$3 months absent & 2018-08 & $-$0.433 & $-$0.439 \\
+Addition gap (pp) & 2018-06 & $-$0.742 & $-$0.754 \\
+Removal gap (pp) & 2018-06 & $-$0.049 & $-$0.060 \\
+\end{longtable}\endgroup
+\notes{The baseline ends in December 2017. One-month transitions start in June 2018, and three-month absences start in August 2018. I computed only point estimates for this check.}
+
+Both estimators still show roughly 0.43 fewer additions after an extended absence, although the shorter post period changes the estimand slightly.
+
+\clearpage\phantomsection\label{f}
+\subsection{F. Monthly coefficients}\label{f.-monthly-coefficients}
+
+For each outcome, I subtract each publisher's April 2018 value and compare the resulting changes between EU and non-EU publishers month by month. These coefficients correspond to a regression with publisher effects, month effects, and EU-by-month interactions, with April normalized to zero. Blank cells indicate months without enough history to define the outcome. Table F1 helps distinguish a temporary removal response from persistent changes in additions.
+
+\begingroup\fontsize{7.2}{8.6}\selectfont\setlength{\tabcolsep}{0.55pt}\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Table F1. Provider counts and flows}\tabularnewline
+\toprule\noalign{}
+Month & Providers & Additions & Removals & Net additions \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Month & Providers & Additions & Removals & Net additions \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2017-05 & 0.165 (0.881) {[}$-$1.586, 1.917{]} & & & \\
+2017-06 & 0.490 (0.882) {[}$-$1.264, 2.243{]} & 0.332 (0.392) {[}$-$0.448, 1.112{]} & $-$0.281 (0.236) {[}$-$0.749, 0.188{]} & 0.612 (0.466) {[}$-$0.313, 1.538{]} \\
+2017-07 & 0.289 (0.879) {[}$-$1.458, 2.037{]} & $-$0.095 (0.343) {[}$-$0.778, 0.587{]} & $-$0.183 (0.299) {[}$-$0.777, 0.411{]} & 0.088 (0.463) {[}$-$0.831, 1.007{]} \\
+2017-08 & 0.503 (0.842) {[}$-$1.170, 2.176{]} & 0.112 (0.344) {[}$-$0.570, 0.794{]} & $-$0.389 (0.268) {[}$-$0.920, 0.142{]} & 0.501 (0.435) {[}$-$0.359, 1.362{]} \\
+2017-09 & 0.699 (0.845) {[}$-$0.981, 2.379{]} & 0.248 (0.373) {[}$-$0.493, 0.990{]} & $-$0.236 (0.320) {[}$-$0.872, 0.400{]} & 0.484 (0.506) {[}$-$0.521, 1.490{]} \\
+2017-10 & 1.314 (0.824) {[}$-$0.325, 2.952{]} & 0.751 (0.402) {[}$-$0.047, 1.548{]} & $-$0.153 (0.301) {[}$-$0.753, 0.447{]} & 0.903 (0.510) {[}$-$0.111, 1.917{]} \\
+2017-11 & 1.504 (0.955) {[}$-$0.397, 3.404{]} & 0.987 (0.536) {[}$-$0.079, 2.054{]} & 0.509 (0.390) {[}$-$0.267, 1.286{]} & 0.478 (0.670) {[}$-$0.855, 1.811{]} \\
+2017-12 & 1.537 (0.906) {[}$-$0.266, 3.340{]} & 0.432 (0.365) {[}$-$0.293, 1.157{]} & 0.110 (0.324) {[}$-$0.534, 0.755{]} & 0.322 (0.427) {[}$-$0.526, 1.169{]} \\
+2018-01 & 0.999 (0.716) {[}$-$0.425, 2.422{]} & 0.352 (0.401) {[}$-$0.444, 1.149{]} & 0.603 (0.439) {[}$-$0.272, 1.478{]} & $-$0.250 (0.604) {[}$-$1.452, 0.951{]} \\
+2018-02 & 1.301 (0.548) {[}0.211, 2.390{]} & 0.763 (0.428) {[}$-$0.087, 1.614{]} & 0.173 (0.377) {[}$-$0.577, 0.923{]} & 0.590 (0.692) {[}$-$0.787, 1.968{]} \\
+2018-03 & 0.288 (0.397) {[}$-$0.501, 1.077{]} & $-$0.534 (0.367) {[}$-$1.261, 0.194{]} & 0.191 (0.336) {[}$-$0.477, 0.858{]} & $-$0.725 (0.528) {[}$-$1.771, 0.322{]} \\
+2018-04 & 0 (base) & 0 (base) & 0 (base) & 0 (base) \\
+2018-05 & 0.470 (0.401) {[}$-$0.326, 1.265{]} & 0.360 (0.422) {[}$-$0.478, 1.198{]} & $-$0.398 (0.326) {[}$-$1.045, 0.250{]} & 0.758 (0.606) {[}$-$0.445, 1.961{]} \\
+2018-06 & 0.559 (0.615) {[}$-$0.664, 1.781{]} & 0.516 (0.478) {[}$-$0.435, 1.467{]} & 0.139 (0.301) {[}$-$0.460, 0.737{]} & 0.377 (0.629) {[}$-$0.874, 1.628{]} \\
+2018-07 & $-$0.107 (0.652) {[}$-$1.401, 1.187{]} & $-$0.246 (0.386) {[}$-$1.012, 0.521{]} & 0.132 (0.291) {[}$-$0.445, 0.710{]} & $-$0.378 (0.464) {[}$-$1.296, 0.541{]} \\
+2018-08 & $-$0.685 (0.647) {[}$-$1.969, 0.599{]} & $-$0.312 (0.370) {[}$-$1.046, 0.422{]} & $-$0.022 (0.307) {[}$-$0.632, 0.587{]} & $-$0.290 (0.533) {[}$-$1.349, 0.769{]} \\
+2018-09 & $-$0.947 (0.679) {[}$-$2.294, 0.400{]} & $-$0.192 (0.293) {[}$-$0.772, 0.387{]} & $-$0.219 (0.346) {[}$-$0.908, 0.470{]} & 0.027 (0.427) {[}$-$0.820, 0.873{]} \\
+2018-10 & $-$0.876 (0.844) {[}$-$2.554, 0.802{]} & 0.492 (0.521) {[}$-$0.541, 1.525{]} & 0.133 (0.387) {[}$-$0.637, 0.903{]} & 0.359 (0.694) {[}$-$1.020, 1.737{]} \\
+2018-11 & $-$0.483 (0.895) {[}$-$2.261, 1.295{]} & 0.128 (0.351) {[}$-$0.567, 0.824{]} & $-$0.553 (0.279) {[}$-$1.108, 0.002{]} & 0.681 (0.449) {[}$-$0.209, 1.571{]} \\
+2018-12 & $-$0.380 (0.729) {[}$-$1.826, 1.066{]} & 0.255 (0.398) {[}$-$0.538, 1.047{]} & $-$0.137 (0.459) {[}$-$1.051, 0.778{]} & 0.392 (0.589) {[}$-$0.780, 1.564{]} \\
+2019-01 & $-$1.743 (0.847) {[}$-$3.418, $-$0.067{]} & $-$0.736 (0.535) {[}$-$1.794, 0.321{]} & 0.338 (0.338) {[}$-$0.335, 1.011{]} & $-$1.074 (0.647) {[}$-$2.354, 0.205{]} \\
+2019-02 & $-$2.408 (0.920) {[}$-$4.226, $-$0.589{]} & $-$0.354 (0.478) {[}$-$1.302, 0.594{]} & 0.023 (0.408) {[}$-$0.790, 0.836{]} & $-$0.377 (0.677) {[}$-$1.723, 0.969{]} \\
+2019-03 & $-$2.672 (0.962) {[}$-$4.571, $-$0.772{]} & $-$0.232 (0.381) {[}$-$0.987, 0.523{]} & $-$0.256 (0.317) {[}$-$0.887, 0.374{]} & 0.024 (0.496) {[}$-$0.958, 1.006{]} \\
+2019-04 & $-$2.715 (0.947) {[}$-$4.584, $-$0.846{]} & 0.086 (0.374) {[}$-$0.656, 0.827{]} & $-$0.159 (0.344) {[}$-$0.843, 0.524{]} & 0.245 (0.519) {[}$-$0.785, 1.275{]} \\
+2019-05 & $-$2.188 (1.192) {[}$-$4.549, 0.174{]} & 0.147 (0.609) {[}$-$1.065, 1.358{]} & $-$0.669 (0.344) {[}$-$1.350, 0.012{]} & 0.816 (0.695) {[}$-$0.565, 2.196{]} \\
+2019-06 & $-$2.244 (1.254) {[}$-$4.731, 0.242{]} & $-$0.251 (0.303) {[}$-$0.850, 0.349{]} & $-$0.483 (0.325) {[}$-$1.126, 0.161{]} & 0.232 (0.409) {[}$-$0.578, 1.041{]} \\
+2019-07 & $-$1.247 (1.168) {[}$-$3.567, 1.072{]} & 0.437 (0.312) {[}$-$0.182, 1.056{]} & $-$0.848 (0.388) {[}$-$1.614, $-$0.082{]} & 1.285 (0.523) {[}0.249, 2.320{]} \\
+2019-08 & $-$1.471 (1.235) {[}$-$3.922, 0.980{]} & 0.115 (0.434) {[}$-$0.745, 0.976{]} & 0.050 (0.320) {[}$-$0.586, 0.686{]} & 0.065 (0.594) {[}$-$1.116, 1.246{]} \\
+2019-09 & $-$2.424 (0.946) {[}$-$4.298, $-$0.550{]} & $-$0.058 (0.339) {[}$-$0.729, 0.614{]} & 0.607 (0.595) {[}$-$0.577, 1.792{]} & $-$0.665 (0.760) {[}$-$2.178, 0.848{]} \\
+2019-10 & $-$2.380 (0.992) {[}$-$4.346, $-$0.414{]} & $-$0.007 (0.342) {[}$-$0.686, 0.673{]} & $-$0.339 (0.319) {[}$-$0.973, 0.296{]} & 0.332 (0.516) {[}$-$0.693, 1.357{]} \\
+2019-11 & $-$1.694 (1.037) {[}$-$3.749, 0.360{]} & 0.676 (0.462) {[}$-$0.242, 1.593{]} & $-$0.298 (0.304) {[}$-$0.901, 0.305{]} & 0.974 (0.638) {[}$-$0.295, 2.243{]} \\
+2019-12 & $-$1.882 (1.033) {[}$-$3.928, 0.163{]} & $-$0.042 (0.355) {[}$-$0.745, 0.662{]} & $-$0.142 (0.320) {[}$-$0.779, 0.495{]} & 0.100 (0.501) {[}$-$0.894, 1.095{]} \\
+\end{longtable}\endgroup
+\notes{Each cell gives the coefficient, the publisher-level Welch standard error in parentheses, and the pointwise 95\% interval.}
+
+Monthly additions fluctuate considerably, so a single enforcement-month comparison would miss the variation in later months. Table F2 tracks when the size gap changed, using the original top ten.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrr@{}}
+\caption{Table F2. Top-ten minus other provider rates, in percentage points}\tabularnewline
+\toprule\noalign{}
+Month & Providers & Additions & Removals \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Month & Providers & Additions & Removals \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2017-09 & 4.399 (2.347) {[}$-$0.254, 9.052{]} & 3.500 (1.166) {[}1.197, 5.804{]} & 0.025 (0.758) {[}$-$1.479, 1.530{]} \\
+2017-10 & 4.992 (2.393) {[}0.247, 9.736{]} & 3.672 (1.384) {[}0.932, 6.413{]} & 0.122 (0.635) {[}$-$1.136, 1.380{]} \\
+2017-11 & 5.322 (2.441) {[}0.480, 10.163{]} & 3.449 (1.280) {[}0.918, 5.979{]} & 0.161 (0.794) {[}$-$1.415, 1.737{]} \\
+2017-12 & 5.705 (2.304) {[}1.135, 10.275{]} & 3.328 (1.190) {[}0.975, 5.681{]} & $-$0.013 (0.806) {[}$-$1.611, 1.585{]} \\
+2018-01 & 4.388 (2.165) {[}0.094, 8.681{]} & 1.556 (1.121) {[}$-$0.657, 3.768{]} & $-$0.085 (0.591) {[}$-$1.253, 1.083{]} \\
+2018-02 & 5.415 (1.290) {[}2.868, 7.961{]} & 4.120 (1.201) {[}1.750, 6.491{]} & 0.136 (0.691) {[}$-$1.234, 1.505{]} \\
+2018-03 & 2.958 (1.151) {[}0.685, 5.231{]} & 0.860 (1.158) {[}$-$1.424, 3.144{]} & 0.359 (0.630) {[}$-$0.889, 1.606{]} \\
+2018-04 & 0 (base) & 0 (base) & 0 (base) \\
+2018-05 & $-$0.277 (0.868) {[}$-$1.993, 1.439{]} & 2.183 (1.271) {[}$-$0.325, 4.692{]} & $-$0.497 (0.654) {[}$-$1.790, 0.796{]} \\
+2018-06 & $-$0.385 (1.098) {[}$-$2.553, 1.783{]} & 2.414 (1.215) {[}0.018, 4.811{]} & $-$0.436 (0.575) {[}$-$1.571, 0.700{]} \\
+2018-07 & $-$2.070 (1.226) {[}$-$4.488, 0.349{]} & 0.847 (1.165) {[}$-$1.448, 3.143{]} & $-$0.426 (0.709) {[}$-$1.831, 0.978{]} \\
+2018-08 & $-$2.743 (1.206) {[}$-$5.121, $-$0.366{]} & 2.590 (0.972) {[}0.673, 4.507{]} & 0.306 (0.653) {[}$-$0.988, 1.600{]} \\
+2018-09 & $-$2.705 (1.415) {[}$-$5.498, 0.088{]} & 3.008 (1.066) {[}0.904, 5.112{]} & 0.012 (0.695) {[}$-$1.365, 1.389{]} \\
+2018-10 & $-$2.988 (1.521) {[}$-$5.993, 0.017{]} & 3.078 (1.124) {[}0.857, 5.299{]} & 0.403 (0.661) {[}$-$0.907, 1.714{]} \\
+2018-11 & $-$2.856 (1.571) {[}$-$5.959, 0.247{]} & 2.635 (1.118) {[}0.424, 4.845{]} & $-$0.455 (0.576) {[}$-$1.594, 0.684{]} \\
+2018-12 & $-$2.588 (1.652) {[}$-$5.855, 0.680{]} & 3.001 (1.079) {[}0.869, 5.134{]} & $-$0.225 (0.778) {[}$-$1.767, 1.317{]} \\
+2019-01 & $-$5.001 (1.794) {[}$-$8.548, $-$1.455{]} & 0.731 (1.343) {[}$-$1.924, 3.386{]} & 0.187 (0.694) {[}$-$1.190, 1.564{]} \\
+2019-02 & $-$4.560 (1.866) {[}$-$8.251, $-$0.870{]} & 3.193 (1.193) {[}0.836, 5.550{]} & $-$0.206 (0.702) {[}$-$1.595, 1.184{]} \\
+2019-03 & $-$5.214 (1.894) {[}$-$8.958, $-$1.469{]} & 2.469 (1.126) {[}0.245, 4.692{]} & 0.164 (0.686) {[}$-$1.196, 1.524{]} \\
+2019-04 & $-$5.824 (1.960) {[}$-$9.700, $-$1.948{]} & 2.732 (1.079) {[}0.601, 4.862{]} & 0.384 (0.715) {[}$-$1.033, 1.802{]} \\
+2019-05 & $-$4.907 (2.048) {[}$-$8.959, $-$0.854{]} & 3.046 (1.106) {[}0.862, 5.230{]} & $-$0.830 (0.637) {[}$-$2.090, 0.431{]} \\
+2019-06 & $-$5.300 (2.090) {[}$-$9.434, $-$1.167{]} & 2.462 (1.075) {[}0.340, 4.584{]} & $-$0.102 (0.709) {[}$-$1.505, 1.301{]} \\
+2019-07 & $-$4.625 (2.055) {[}$-$8.691, $-$0.559{]} & 3.490 (1.064) {[}1.391, 5.590{]} & $-$0.143 (0.776) {[}$-$1.679, 1.393{]} \\
+2019-08 & $-$3.408 (2.034) {[}$-$7.434, 0.618{]} & 4.283 (1.260) {[}1.788, 6.777{]} & 0.108 (0.683) {[}$-$1.246, 1.462{]} \\
+2019-09 & $-$4.591 (1.973) {[}$-$8.494, $-$0.688{]} & 2.513 (1.075) {[}0.391, 4.635{]} & 0.738 (0.810) {[}$-$0.869, 2.346{]} \\
+2019-10 & $-$4.187 (2.094) {[}$-$8.331, $-$0.043{]} & 3.643 (1.156) {[}1.358, 5.927{]} & 0.281 (0.655) {[}$-$1.016, 1.578{]} \\
+2019-11 & $-$5.122 (1.989) {[}$-$9.055, $-$1.188{]} & 2.317 (1.186) {[}$-$0.028, 4.662{]} & 0.294 (0.738) {[}$-$1.167, 1.756{]} \\
+2019-12 & $-$4.802 (1.974) {[}$-$8.705, $-$0.899{]} & 3.704 (1.197) {[}1.335, 6.072{]} & 0.427 (0.697) {[}$-$0.956, 1.809{]} \\
+\end{longtable}\endgroup
+\notes{Each cell gives the coefficient, the publisher-level Welch standard error in parentheses, and the pointwise 95\% interval.}
+
+The gap in presence and the gaps in transitions follow different paths. This suggests that a persistent difference in presence can build up from small monthly changes. Table F3 uses the balanced 292-site sample to check whether concentration changed before enforcement.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrr@{}}
+\caption{Table F3. Within-site concentration and top-ten tracker share}\tabularnewline
+\toprule\noalign{}
+Month & Within-site HHI & Top-ten tracker share (pp) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Month & Within-site HHI & Top-ten tracker share (pp) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2017-09 & $-$0.099 (0.024) {[}$-$0.147, $-$0.051{]} & 3.932 (3.072) {[}$-$2.133, 9.996{]} \\
+2017-10 & $-$0.067 (0.022) {[}$-$0.111, $-$0.023{]} & 4.386 (2.939) {[}$-$1.423, 10.194{]} \\
+2017-11 & $-$0.072 (0.022) {[}$-$0.116, $-$0.027{]} & 4.594 (2.774) {[}$-$0.885, 10.073{]} \\
+2017-12 & $-$0.084 (0.019) {[}$-$0.123, $-$0.046{]} & 3.335 (2.608) {[}$-$1.815, 8.485{]} \\
+2018-01 & $-$0.058 (0.017) {[}$-$0.091, $-$0.024{]} & 3.433 (2.553) {[}$-$1.608, 8.474{]} \\
+2018-02 & $-$0.032 (0.014) {[}$-$0.061, $-$0.004{]} & 5.756 (2.119) {[}1.569, 9.942{]} \\
+2018-03 & $-$0.003 (0.010) {[}$-$0.022, 0.016{]} & 4.603 (1.833) {[}0.983, 8.223{]} \\
+2018-04 & 0 (base) & 0 (base) \\
+2018-05 & $-$0.004 (0.010) {[}$-$0.023, 0.015{]} & $-$1.013 (1.329) {[}$-$3.640, 1.613{]} \\
+2018-06 & $-$0.002 (0.011) {[}$-$0.024, 0.019{]} & $-$1.523 (1.527) {[}$-$4.539, 1.493{]} \\
+2018-07 & 0.009 (0.009) {[}$-$0.009, 0.027{]} & $-$3.683 (1.670) {[}$-$6.974, $-$0.391{]} \\
+2018-08 & 0.020 (0.010) {[}$-$0.001, 0.040{]} & $-$2.046 (1.878) {[}$-$5.750, 1.658{]} \\
+2018-09 & 0.013 (0.014) {[}$-$0.015, 0.041{]} & $-$2.125 (1.928) {[}$-$5.928, 1.678{]} \\
+2018-10 & 0.028 (0.013) {[}0.002, 0.054{]} & $-$1.155 (1.986) {[}$-$5.074, 2.764{]} \\
+2018-11 & 0.013 (0.011) {[}$-$0.009, 0.035{]} & $-$3.588 (1.966) {[}$-$7.466, 0.290{]} \\
+2018-12 & 0.002 (0.014) {[}$-$0.026, 0.031{]} & $-$3.505 (2.090) {[}$-$7.633, 0.623{]} \\
+2019-01 & 0.021 (0.015) {[}$-$0.008, 0.051{]} & $-$1.112 (2.370) {[}$-$5.795, 3.571{]} \\
+2019-02 & 0.030 (0.017) {[}$-$0.003, 0.064{]} & 0.522 (2.482) {[}$-$4.384, 5.428{]} \\
+2019-03 & 0.031 (0.017) {[}$-$0.002, 0.065{]} & $-$0.558 (2.338) {[}$-$5.177, 4.060{]} \\
+2019-04 & 0.036 (0.018) {[}0.000, 0.072{]} & $-$0.359 (2.435) {[}$-$5.171, 4.452{]} \\
+2019-05 & 0.035 (0.018) {[}$-$0.001, 0.072{]} & 0.856 (2.439) {[}$-$3.966, 5.678{]} \\
+2019-06 & 0.033 (0.018) {[}$-$0.002, 0.068{]} & 0.417 (2.470) {[}$-$4.466, 5.299{]} \\
+2019-07 & 0.028 (0.017) {[}$-$0.007, 0.062{]} & $-$0.451 (2.398) {[}$-$5.189, 4.288{]} \\
+2019-08 & 0.044 (0.018) {[}0.008, 0.079{]} & 1.851 (2.445) {[}$-$2.982, 6.683{]} \\
+2019-09 & 0.040 (0.018) {[}0.003, 0.076{]} & 1.495 (2.491) {[}$-$3.428, 6.417{]} \\
+2019-10 & 0.046 (0.017) {[}0.012, 0.081{]} & 1.710 (2.532) {[}$-$3.297, 6.716{]} \\
+2019-11 & 0.037 (0.018) {[}0.001, 0.073{]} & 0.488 (2.435) {[}$-$4.325, 5.301{]} \\
+2019-12 & 0.046 (0.019) {[}0.008, 0.084{]} & 1.174 (2.444) {[}$-$3.656, 6.005{]} \\
+\end{longtable}\endgroup
+\notes{Each cell gives the coefficient, the publisher-level Welch standard error in parentheses, and the pointwise 95\% interval.}
+
+Within-site HHI was already rising among EU publishers relative to non-EU publishers before April, so the choice of April as the reference month matters. The top-ten share measures a different margin, because each site can concentrate on a different firm.
+
+\phantomsection\label{g}
+\subsection{G. Synthetic weighting and implementation checks}\label{g.-synthetic-weighting-and-implementation-checks}
+
+I fit the early specification without January--April 2018 and measure the root mean squared adjusted gap during those four held-out months. The publisher-weights-only column uses synthetic publisher weights with an equally weighted baseline, while full SDID also uses post-enforcement non-EU outcomes to learn baseline weights. With only four held-out months, this is a diagnostic rather than a formal test.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrr@{}}
+\caption{Table G1. Held-out root mean squared gaps}\tabularnewline
+\toprule\noalign{}
+Outcome & DiD & Publisher weights only & SDID \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & DiD & Publisher weights only & SDID \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & 0.550 & 0.632 & 0.728 \\
+Additions & 0.538 & 0.535 & 0.531 \\
+Removals & 0.398 & 0.387 & 0.379 \\
+Net additions & 0.749 & 0.754 & 0.769 \\
+Added after $\geq$3 months absent & 0.573 & 0.557 & 0.563 \\
+Presence gap (pp) & 2.796 & 2.918 & 3.012 \\
+Addition gap (pp) & 2.408 & 2.410 & 2.416 \\
+Removal gap (pp) & 0.170 & 0.169 & 0.168 \\
+Within-site HHI & 0.062 & 0.060 & 0.058 \\
+Top-ten tracker share (pp) & 2.239 & 2.203 & 2.176 \\
+\end{longtable}\endgroup
+\notes{Smaller values indicate a closer fit within a row. Units differ across outcomes.}
+
+Weighting slightly improves the fit for HHI and additions but worsens it for provider counts and the presence gap. Given this mixed performance, I keep ordinary DiD as the main comparison.
+
+The effective number of observations equals the reciprocal of the sum of squared weights. Table G2 shows how much each specification depends on a few publishers or months.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Table G2. Support for synthetic estimates}\tabularnewline
+\toprule\noalign{}
+Outcome & Baseline & Effective non-EU sites & Largest weight & Effective months \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & Baseline & Effective non-EU sites & Largest weight & Effective months \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & Full & 207.3 & 0.010 & 1.77 \\
+Providers & Early & 206.7 & 0.009 & 1.66 \\
+Additions & Full & 217.9 & 0.007 & 6.64 \\
+Additions & Early & 218.5 & 0.008 & 5.40 \\
+Removals & Full & 219.4 & 0.010 & 5.17 \\
+Removals & Early & 219.9 & 0.010 & 3.53 \\
+Net additions & Full & 222.6 & 0.007 & 7.94 \\
+Net additions & Early & 225.4 & 0.007 & 5.92 \\
+Added after $\geq$3 months absent & Full & 214.0 & 0.008 & 7.51 \\
+Added after $\geq$3 months absent & Early & 215.6 & 0.009 & 4.64 \\
+Presence gap (pp) & Full & 213.7 & 0.008 & 2.03 \\
+Presence gap (pp) & Early & 225.0 & 0.007 & 1.93 \\
+Addition gap (pp) & Full & 218.5 & 0.007 & 6.40 \\
+Addition gap (pp) & Early & 226.9 & 0.005 & 3.88 \\
+Removal gap (pp) & Full & 226.8 & 0.005 & 7.33 \\
+Removal gap (pp) & Early & 226.9 & 0.005 & 3.78 \\
+Within-site HHI & Full & 207.4 & 0.008 & 1.95 \\
+Within-site HHI & Early & 222.8 & 0.006 & 3.33 \\
+Top-ten tracker share (pp) & Full & 221.1 & 0.006 & 2.31 \\
+Top-ten tracker share (pp) & Early & 224.5 & 0.005 & 2.71 \\
+\end{longtable}\endgroup
+\notes{The early baseline ends in December 2017. The largest weight refers to a single non-EU publisher.}
+
+For full-window HHI, March and April 2018 together receive nearly all of the time weight. This helps explain why excluding those months changes the estimate so much.
+
+Finally, I compare the synthdid package estimates with my earlier quadratic programming implementation on the same bootstrap samples. The alternative implementation solves the centered weight problems directly and omits the package's additional sparsification step.
+
+\begingroup\footnotesize\begin{longtable}[]{@{}llrr@{}}
+\caption{Table G3. Synthetic estimates under both implementations}\tabularnewline
+\toprule\noalign{}
+Outcome & Baseline & synthdid & Quadratic programming \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Outcome & Baseline & synthdid & Quadratic programming \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Providers & Full & $-$1.2612 {[}$-$2.5259, $-$0.0007{]} & $-$1.2443 {[}$-$2.5221, 0.0073{]} \\
+Providers & Early & $-$2.5815 {[}$-$4.6035, $-$0.1165{]} & $-$2.6002 {[}$-$4.6037, $-$0.1436{]} \\
+Additions & Full & $-$0.1253 {[}$-$0.3712, 0.0890{]} & $-$0.1267 {[}$-$0.3705, 0.0894{]} \\
+Additions & Early & $-$0.3426 {[}$-$0.6289, $-$0.0856{]} & $-$0.3431 {[}$-$0.6313, $-$0.0886{]} \\
+Removals & Full & $-$0.1229 {[}$-$0.4397, 0.1202{]} & $-$0.1280 {[}$-$0.4438, 0.1114{]} \\
+Removals & Early & $-$0.0784 {[}$-$0.3333, 0.1566{]} & $-$0.0808 {[}$-$0.3355, 0.1542{]} \\
+Net additions & Full & $-$0.1633 {[}$-$0.3244, 0.0121{]} & $-$0.1630 {[}$-$0.3247, 0.0122{]} \\
+Net additions & Early & $-$0.3178 {[}$-$0.5805, $-$0.0958{]} & $-$0.3174 {[}$-$0.5815, $-$0.0944{]} \\
+Added after $\geq$3 months absent & Full & $-$0.2011 {[}$-$0.4379, $-$0.0115{]} & $-$0.2025 {[}$-$0.4430, $-$0.0129{]} \\
+Added after $\geq$3 months absent & Early & $-$0.4152 {[}$-$0.6777, $-$0.1879{]} & $-$0.4225 {[}$-$0.6817, $-$0.1907{]} \\
+Presence gap (pp) & Full & $-$5.3963 {[}$-$8.3092, $-$2.4453{]} & $-$5.3742 {[}$-$8.2909, $-$2.4188{]} \\
+Presence gap (pp) & Early & $-$9.1090 {[}$-$13.6941, $-$4.4723{]} & $-$9.1036 {[}$-$13.6880, $-$4.4678{]} \\
+Addition gap (pp) & Full & $-$0.3183 {[}$-$1.1028, 0.3250{]} & $-$0.3202 {[}$-$1.1130, 0.3239{]} \\
+Addition gap (pp) & Early & $-$0.7810 {[}$-$1.7994, 0.0362{]} & $-$0.7822 {[}$-$1.8044, 0.0347{]} \\
+Removal gap (pp) & Full & $-$0.0993 {[}$-$0.6071, 0.2585{]} & $-$0.0996 {[}$-$0.6076, 0.2581{]} \\
+Removal gap (pp) & Early & $-$0.0855 {[}$-$0.8169, 0.5163{]} & $-$0.0862 {[}$-$0.8180, 0.5131{]} \\
+Within-site HHI & Full & 0.0262 {[}0.0032, 0.0504{]} & 0.0263 {[}0.0032, 0.0504{]} \\
+Within-site HHI & Early & 0.1010 {[}0.0507, 0.1472{]} & 0.1009 {[}0.0507, 0.1472{]} \\
+Top-ten tracker share (pp) & Full & $-$2.4059 {[}$-$6.4641, 0.7034{]} & $-$2.3705 {[}$-$6.4376, 0.7064{]} \\
+Top-ten tracker share (pp) & Early & $-$4.4301 {[}$-$9.1076, 0.9969{]} & $-$4.4244 {[}$-$9.1067, 0.9747{]} \\
+\end{longtable}\endgroup
+\notes{Each cell gives the estimate and 95\% percentile interval. The ordinary DiD estimates are identical under the two implementations and appear in Table B1.}
+
+The two implementations agree closely. The only notable difference is the full-window provider-count interval, whose upper endpoint is close to zero under both implementations and changes sign. With 399 draws, I place little weight on that borderline distinction.
+\end{document}
